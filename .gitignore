@@ -17,6 +17,12 @@
 /.next/
 /out/
 
+# cesium runtime assets (copied from node_modules on install/build)
+/public/cesium/
+
+# local visual review screenshots
+/rendering-review/
+
 # production
 /build
 
