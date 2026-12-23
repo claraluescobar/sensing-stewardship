@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { assets, soundLayers } from "@/config/amphibious/assets";
+import { assetProvenanceLabels, assets, soundLayers } from "@/config/amphibious/assets";
 import { exhibition, PROJECT_PATH, sources } from "@/config/amphibious/content";
 import { defaultScene, type Vec3 } from "@/config/amphibious/scene";
-import { species, speciesFields } from "@/config/amphibious/species";
+import { inspectionFields, species, speciesFields, temporaryFishProvenance } from "@/config/amphibious/species";
+import type { InspectStatus } from "@/lib/amphibious/fish";
 import { createSound } from "@/lib/amphibious/sound";
 import type { WorldState } from "@/lib/amphibious/world";
 import SceneEditor from "./SceneEditor";
@@ -34,22 +35,39 @@ export default function Exhibition({ editor = false }: { editor?: boolean }) {
   const [muted, setMuted] = useState(true);
   const [volume, setVolume] = useState(.65);
   const [soundOpen, setSoundOpen] = useState(false);
+  const [underwater, setUnderwater] = useState(false);
+  const [inspectStatus, setInspectStatus] = useState<InspectStatus>("idle");
+  const [hover, setHover] = useState<{ label: string; x: number; y: number } | null>(null);
   const host = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const connector = useRef<SVGLineElement>(null);
   const panel = useRef<HTMLElement>(null);
+  const organismMenu = useRef<HTMLSelectElement>(null);
+  const returnButton = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
   const sound = useRef<ReturnType<typeof createSound>>(undefined);
   const lastAudio = useRef(0);
   const camera = useRef<{ position: Vec3; target: Vec3 }>(config.camera[0]);
   const progressRef = useRef(0);
   const introTime = useRef(0);
-  const state = useRef<WorldState>({ progress: 0, guided: true, paused: false, selected: null, editor, transform });
+  const state = useRef<WorldState>({ progress: 0, guided: !editor, paused: editor, selected: null, editor, transform, inspect: false, underwater: false });
+  const [selectedBase, individual] = selected?.split("#") ?? [];
+  const object = config.objects.find(item => item.id === selectedBase);
+  const inspecting = stage === "explore" && !editor && object?.kind === "fish" && individual !== undefined;
+  const organism = (object?.species ? species[object.species] : undefined) ?? (object?.kind === "fish" ? species.fish : undefined);
   const hasVideo = !!assets.documentary.path && !videoFailed;
   const hasSound = soundLayers.some(layer => Boolean(assets[layer.asset]?.path));
 
+  function selectSubject(id: string | null) {
+    setHover(null);
+    setSelected(id);
+    setTyping(0);
+    setInspectStatus(id?.includes("#") ? "loading" : "idle");
+  }
+
   useEffect(() => {
-    state.current = { progress: progressRef.current, guided: stage !== "explore", paused, selected, editor, transform };
-  }, [stage, paused, selected, editor, transform]);
+    state.current = { progress: progressRef.current, guided: stage !== "explore", paused, selected, editor, transform, inspect: inspecting, underwater };
+  }, [stage, paused, selected, editor, transform, inspecting, underwater]);
 
   useEffect(() => {
     try {
@@ -76,7 +94,7 @@ export default function Exhibition({ editor = false }: { editor?: boolean }) {
     void import("@/lib/amphibious/world").then(({ createWorld }) => {
       if (cancelled || !host.current) return;
       world = createWorld(host.current, config, () => state.current, {
-        select: id => { setSelected(id); setTyping(0); },
+        select: id => { selectSubject(id); },
         anchor: (x, y, visible) => {
           const line = connector.current, note = panel.current;
           if (!line || !note) return;
@@ -103,6 +121,8 @@ export default function Exhibition({ editor = false }: { editor?: boolean }) {
             position, rotation, scale,
           } : object),
         })),
+        hover: (label, x, y) => setHover(label ? { label, x, y } : null),
+        inspectStatus: status => setInspectStatus(status),
         unavailable,
       });
       setReady(true);
@@ -125,7 +145,7 @@ export default function Exhibition({ editor = false }: { editor?: boolean }) {
       // when the effect mounts; clamp so seasonal progress never goes negative.
       const dt = Math.max(0, Math.min(.1, (now - last) / 1000));
       last = now;
-      if (!paused) {
+      if (!paused && !inspecting) {
         if (stage === "intro") {
           const element = video.current;
           introTime.current += dt;
@@ -158,7 +178,7 @@ export default function Exhibition({ editor = false }: { editor?: boolean }) {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [stage, paused, ready, config.duration, hasVideo]);
+  }, [stage, paused, ready, config.duration, hasVideo, inspecting]);
 
   useEffect(() => {
     if (!selected) return;
@@ -172,6 +192,24 @@ export default function Exhibition({ editor = false }: { editor?: boolean }) {
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [selected]);
+
+  useEffect(() => {
+    if (!inspecting) {
+      if (restoreFocus.current) organismMenu.current?.focus({ preventScroll: true });
+      restoreFocus.current = false;
+      return;
+    }
+    restoreFocus.current = true;
+    const focusFrame = requestAnimationFrame(() => returnButton.current?.focus({ preventScroll: true }));
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") selectSubject(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [inspecting]);
 
   function seek(value: number) {
     const next = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
@@ -191,7 +229,8 @@ export default function Exhibition({ editor = false }: { editor?: boolean }) {
     sound.current?.setVolume(nextMuted ? 0 : nextVolume);
   }
   function enter(mode: "guided" | "explore") {
-    setSelected(null);
+    selectSubject(null);
+    setUnderwater(false);
     if (mode === "guided") seek(0);
     setStage(mode);
     setPaused(mode === "explore");
@@ -199,14 +238,22 @@ export default function Exhibition({ editor = false }: { editor?: boolean }) {
   const phaseCount = exhibition.phases.length;
   const index = Math.max(0, Math.min(phaseCount - 1, Math.floor(progress * phaseCount)));
   const phase = exhibition.phases[index];
-  const object = config.objects.find(item => item.id === selected);
-  const organism = object?.species ? species[object.species] : undefined;
   const citationIds = [...(organism?.references ?? []), ...(organism?.contributors ?? [])];
   const citations = sources.flatMap(group => group.entries).filter(source => citationIds.includes(source.id));
+  const modelId = organism?.fish?.assetIds.inspection;
+  const inspectionAsset = modelId ? assets[modelId] : undefined;
+  const loadedAsset = inspectStatus === "ready" && !fallback ? inspectionAsset : undefined;
+
+  function selectOrganism(id: string) {
+    if (!id) { selectSubject(null); return; }
+    const item = config.objects.find(entry => entry.id === id);
+    if (item?.kind === "fish") selectSubject(`${id}#0`);
+    else selectSubject(id);
+  }
 
   return (
-    <main className="am-exhibition">
-      <div ref={host} className="am-world" />
+    <main className={`am-exhibition${inspecting ? " is-inspecting" : ""}`}>
+      <div ref={host} className="am-world"><div className="am-inspection-frame" aria-hidden="true" /></div>
       <div className="am-vignette" aria-hidden="true" />
       <header className="am-header">
         <Link href="/">↖ <span>Observatory</span></Link>
@@ -228,7 +275,7 @@ export default function Exhibition({ editor = false }: { editor?: boolean }) {
         </div>
         {stage === "intro" && <p className="am-media-note">{hasVideo ? exhibition.prototypeNotice : exhibition.mediaNotice}</p>}
       </section>
-      {stage !== "intro" && <>
+      {stage !== "intro" && !inspecting && <>
         <section className="am-phase" aria-live="polite">
           <p className="am-index">0{index + 1} / 04</p>
           <h2>{phase.name}</h2>
@@ -238,16 +285,66 @@ export default function Exhibition({ editor = false }: { editor?: boolean }) {
         </section>
         <p className="am-media-note am-reconstruction">{exhibition.reconstructionNotice}</p>
       </>}
-      {stage === "explore" && !editor && <div className="am-organisms">
-        <label>Organisms <select value={selected ?? ""} onChange={event => { setSelected(event.target.value || null); setTyping(0); }}>
+      {stage === "explore" && !editor && !inspecting && <div className="am-organisms">
+        <label>Organisms <select ref={organismMenu} value={selectedBase ?? ""} onChange={event => selectOrganism(event.target.value)}>
           <option value="">Select</option>
-          {config.objects.filter(item => item.species && species[item.species]).map(item => <option key={item.id} value={item.id}>{species[item.species!].label} · {item.id}</option>)}
+          {config.objects.map(item => {
+            const record = (item.species ? species[item.species] : undefined) ?? (item.kind === "fish" ? species.fish : undefined);
+            return record && <option key={item.id} value={item.id}>{record.label} · {item.id}</option>;
+          })}
         </select></label>
+        {ready && !fallback && <button className="am-underwater" aria-pressed={underwater} onClick={() => {
+          selectSubject(null);
+          setUnderwater(!underwater);
+        }}>Underwater view</button>}
+        {underwater && <p className="am-ecosystem-hint">
+          {index === 1 ? "Click or tap a fish to inspect it." : "Choose High waters to see more fish."}
+        </p>}
       </div>}
-      {stage === "explore" && organism && !editor && <>
+      {organism && inspecting && (
+        <aside className="am-inspection" aria-label="Species inspection">
+          <div className="am-inspection-top">
+            <button ref={returnButton} className="am-return" onClick={() => selectSubject(null)}>← Return to ecosystem</button>
+            <span className="am-index">{organism.evidence} · {organism.status}</span>
+          </div>
+          <h2><TypedLine text={organism.scientificName ?? organism.label} fraction={typing} /></h2>
+          {!organism.scientificName && <p className="am-pending">Scientific name not yet documented — pending verification.</p>}
+          <p className="am-inspection-individual">Individual {Number(individual) + 1} · {object.id}</p>
+          {!fallback && <p className="am-inspect-hint">Drag to rotate · Scroll or pinch to zoom · Esc to return</p>}
+          <section className="am-provenance" aria-label="Model provenance">
+            <p className="am-index">Model provenance</p>
+            {loadedAsset ? <>
+              <p><strong>{assetProvenanceLabels[loadedAsset.provenance ?? "pending"]}</strong></p>
+              {loadedAsset.note && <p>{loadedAsset.note}</p>}
+              <Link href={`${PROJECT_PATH}/sources#${loadedAsset.id}`}>
+                {loadedAsset.creator ?? loadedAsset.id} · {loadedAsset.licence ?? "Licence pending confirmation"} ↗
+              </Link>
+            </> : null}
+            {fallback ? <p>{exhibition.fallback}</p> : <div className="am-inspect-status" role="status">
+              {inspectStatus === "loading" && <p>Loading high-resolution inspection model…</p>}
+              {inspectStatus === "temporary" && <>
+                <p><strong>{temporaryFishProvenance.kind}</strong></p>
+                <p>{inspectionAsset?.path && "The configured inspection model could not be loaded. "}{temporaryFishProvenance.note}</p>
+              </>}
+              {loadedAsset && <p>High-resolution inspection model loaded.</p>}
+            </div>}
+          </section>
+          <dl>
+            {inspectionFields.map(({ key, pending }) => <div key={key}>
+              <dt>{speciesFields[key]}</dt>
+              <dd className={organism[key] ? undefined : "is-pending"}>{organism[key] ?? pending}</dd>
+            </div>)}
+            {(["morphology", "dimensions", "feeding", "reproduction", "relationships", "seasonalBehaviour"] as const).map(key => organism[key]
+              ? <div key={key}><dt>{speciesFields[key]}</dt><dd>{organism[key]}</dd></div>
+              : null)}
+          </dl>
+          {citations.map(source => <Link key={source.id} href={`${PROJECT_PATH}/sources#${source.id}`}>{source.title} ↗</Link>)}
+        </aside>
+      )}
+      {stage === "explore" && organism && !editor && !inspecting && <>
         <svg className="am-connector" aria-hidden="true"><line ref={connector} visibility="hidden" /></svg>
         <aside ref={panel} className="am-specimen" aria-label="Organism information">
-          <button className="am-close" onClick={() => setSelected(null)} aria-label="Close organism information">×</button>
+          <button className="am-close" onClick={() => selectSubject(null)} aria-label="Close organism information">×</button>
           <p className="am-index">{organism.evidence} · {organism.status}</p>
           <h2><TypedLine text={organism.scientificName ?? organism.label} fraction={typing} /></h2>
           {!organism.scientificName && <p>Identification and ecological details pending verification.</p>}
@@ -255,7 +352,14 @@ export default function Exhibition({ editor = false }: { editor?: boolean }) {
           {citations.map(source => <Link key={source.id} href={`${PROJECT_PATH}/sources#${source.id}`}>{source.title} ↗</Link>)}
         </aside>
       </>}
-      <footer className="am-controls" aria-label="Exhibition controls">
+      {stage === "explore" && !editor && !inspecting && hover && <div className="am-hover" style={{
+        left: `clamp(8px, ${hover.x + 14}px, calc(100% - 200px))`,
+        top: `min(${hover.y + 14}px, calc(100% - 54px))`,
+      }} aria-hidden="true">
+        <span>{hover.label}</span>
+        <em>Click to inspect</em>
+      </div>}
+      {!inspecting && <footer className="am-controls" aria-label="Exhibition controls">
         {stage !== "intro" && <div className="am-timeline">
           <label className="sr-only" htmlFor="am-season">Seasonal timeline</label>
           <input id="am-season" type="range" min="0" max="1" step=".001" value={progress} aria-valuetext={phase.name} onChange={event => seek(event.target.valueAsNumber)} />
@@ -286,8 +390,8 @@ export default function Exhibition({ editor = false }: { editor?: boolean }) {
             </div>}
           </div>
         </div>
-      </footer>
-      {process.env.NODE_ENV === "development" && editor && <SceneEditor config={config} selected={selected} select={id => setSelected(id || null)} change={setConfig} transform={transform} setTransform={setTransform} camera={() => camera.current} />}
+      </footer>}
+      {process.env.NODE_ENV === "development" && editor && <SceneEditor config={config} selected={selectedBase ?? null} select={id => setSelected(id || null)} change={setConfig} transform={transform} setTransform={setTransform} camera={() => camera.current} />}
     </main>
   );
 }

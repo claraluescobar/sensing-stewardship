@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { assets } from "@/config/amphibious/assets";
+import { assetProvenanceLabels, assets } from "@/config/amphibious/assets";
 import { exhibition, PROJECT_PATH, sources } from "@/config/amphibious/content";
 
 export const metadata = { title: "Knowledge, contributors & sources (research prototype) — Amphibious Territories" };
@@ -13,7 +13,14 @@ export default function SourcesPage() {
     <p className="am-prototype-notice">{exhibition.sourcesNotice}</p>
     {sources.map(group => {
       const entries = group.title === "3D asset creators and licences"
-        ? [...group.entries, ...Object.values(assets).filter(asset => asset.path && ["glb", "gltf", "ply"].includes(asset.format)).map(asset => ({ id: asset.id, title: asset.creator || asset.id, note: asset.licence || "Licence pending confirmation." }))]
+        ? [...group.entries, ...Object.values(assets)
+          .filter(asset => asset.path && ["glb", "gltf", "ply"].includes(asset.format))
+          .map(asset => ({
+            id: asset.id,
+            title: asset.creator || asset.id,
+            note: [asset.licence || "Licence pending confirmation.", asset.provenance && assetProvenanceLabels[asset.provenance], asset.note]
+              .filter(Boolean).join(" · "),
+          }))]
         : group.entries;
       return <section key={group.title}>
         <h2>{group.title}</h2>

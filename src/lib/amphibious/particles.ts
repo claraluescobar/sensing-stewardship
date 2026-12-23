@@ -12,6 +12,7 @@ export function cloud(geometry: T.BufferGeometry, settings: SceneObject["particl
       time: { value: 0 }, scatter: { value: 0 }, emphasis: { value: 1 },
       density: { value: settings.density }, foliage: { value: 1 }, bloom: { value: 0 },
       canopyGrowth: { value: 1 }, foliageScale: { value: 1 }, swim: { value: 0 },
+      opacity: { value: 1 },
     },
     vertexShader: `
       uniform float size,time,scatter,density,foliage,bloom,canopyGrowth,foliageScale,swim;
@@ -31,7 +32,7 @@ export function cloud(geometry: T.BufferGeometry, settings: SceneObject["particl
         vec4 mv=modelViewMatrix*vec4(p,1.);
         depth=-mv.z;
         gl_Position=projectionMatrix*mv;
-        gl_PointSize=clamp(size*(.58+n*.92)*24./max(4.,depth),.75,6.);
+        gl_PointSize=clamp(size*(.58+n*.92)*34./max(4.,depth),.75,7.);
         shade=(.45+.55*n)*(.79+.21*leaf);
         ink=mix(vec3(1.),vec3(1.,.83,.68),leaf*bloom*step(.92,n));
         #ifdef USE_COLOR
@@ -40,12 +41,15 @@ export function cloud(geometry: T.BufferGeometry, settings: SceneObject["particl
       }`,
     fragmentShader: `
       uniform vec3 tint;
-      uniform float emphasis;
+      uniform float emphasis,opacity;
       varying float shade,depth;
       varying vec3 ink;
       void main(){
         float edge=1.-smoothstep(.12,.5,length(gl_PointCoord-.5));
-        gl_FragColor=vec4(tint*ink*emphasis,edge*shade*exp(-depth*.012));
+        float halo=1.-smoothstep(.0,.5,length(gl_PointCoord-.5));
+        vec3 color=tint*ink*emphasis*(.9+.25*halo);
+        gl_FragColor=vec4(color,edge*shade*exp(-depth*.012)*opacity);
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   });

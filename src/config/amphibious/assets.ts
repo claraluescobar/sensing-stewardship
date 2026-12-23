@@ -1,3 +1,12 @@
+export type AssetProvenance = "scientific-scan" | "ai-reconstruction" | "procedural-placeholder" | "pending";
+
+export const assetProvenanceLabels: Record<AssetProvenance, string> = {
+  "scientific-scan": "Scientific scan",
+  "ai-reconstruction": "AI-generated anatomical reconstruction",
+  "procedural-placeholder": "Procedural placeholder",
+  pending: "Provenance pending",
+};
+
 export type Asset = {
   id: string;
   path: string;
@@ -5,6 +14,9 @@ export type Asset = {
   speciesId?: string;
   licence?: string;
   creator?: string;
+  provenance?: AssetProvenance;
+  modelRole?: "swim" | "inspection";
+  note?: string;
 };
 
 export const assets: Record<string, Asset> = {
@@ -15,6 +27,19 @@ export const assets: Record<string, Asset> = {
   insects: { id: "insects", path: "", format: "audio" },
   birds: { id: "birds", path: "", format: "audio" },
   underwater: { id: "underwater", path: "", format: "audio" },
+  // Fish model slots. Paths are intentionally empty until a mesh with a
+  // documented creator, redistribution licence and provenance is approved.
+  // Fill `path` with a local file under public/projects/amphibious-territories/models
+  // or a direct HTTPS URL. The swim mesh is loaded for every individual in the
+  // school; the inspection mesh is lazy-loaded the first time an individual is
+  // selected. Provenance must distinguish scientific scans, AI-generated
+  // anatomical reconstructions and procedural placeholders.
+  "fish-a-swim": { id: "fish-a-swim", path: "", format: "glb", speciesId: "fish-a", modelRole: "swim", provenance: "pending", note: "Low-resolution swimming mesh slot · morphotype A" },
+  "fish-a-inspect": { id: "fish-a-inspect", path: "", format: "glb", speciesId: "fish-a", modelRole: "inspection", provenance: "pending", note: "High-resolution inspection mesh slot · morphotype A" },
+  "fish-b-swim": { id: "fish-b-swim", path: "", format: "glb", speciesId: "fish-b", modelRole: "swim", provenance: "pending", note: "Low-resolution swimming mesh slot · morphotype B" },
+  "fish-b-inspect": { id: "fish-b-inspect", path: "", format: "glb", speciesId: "fish-b", modelRole: "inspection", provenance: "pending", note: "High-resolution inspection mesh slot · morphotype B" },
+  "fish-c-swim": { id: "fish-c-swim", path: "", format: "glb", speciesId: "fish-c", modelRole: "swim", provenance: "pending", note: "Low-resolution swimming mesh slot · morphotype C" },
+  "fish-c-inspect": { id: "fish-c-inspect", path: "", format: "glb", speciesId: "fish-c", modelRole: "inspection", provenance: "pending", note: "High-resolution inspection mesh slot · morphotype C" },
 };
 
 export const soundLayers = [

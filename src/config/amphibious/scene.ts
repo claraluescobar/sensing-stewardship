@@ -1,4 +1,5 @@
 import defaults from "./scene.json";
+import type { EnvironmentConfig } from "./environment";
 
 export type Vec3 = [number, number, number];
 export type SceneObject = {
@@ -23,6 +24,7 @@ export type SceneConfig = {
   water: { min: number; max: number; levels: number[]; wave: number };
   camera: { position: Vec3; target: Vec3 }[];
   objects: SceneObject[];
+  environment: EnvironmentConfig;
 };
 
 export const defaultScene = defaults as SceneConfig;
