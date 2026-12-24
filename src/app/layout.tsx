@@ -1,20 +1,21 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
+import { Cormorant_Garamond, Tenor_Sans } from "next/font/google";
 import { VISUALS } from "@/config/visuals";
 import "./globals.css";
 
-const sans = Space_Grotesk({
-  variable: "--font-grotesk",
+const sans = Tenor_Sans({
+  variable: "--font-tenor-sans",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: "400",
   display: "swap",
 });
 
-const mono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
+const titleFont = Cormorant_Garamond({
+  weight: "300",
+  style: "normal",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  variable: "--font-observatory-title",
   display: "swap",
 });
 
@@ -30,10 +31,12 @@ const themeStyle = {
   "--star-light": VISUALS.palette.starLight,
   "--star-mid": VISUALS.palette.starMid,
   "--star-shade": VISUALS.palette.starShade,
-  "--grid-major": `rgba(36, 38, 36, ${VISUALS.grid.screenMajorOpacity})`,
-  "--grid-minor": `rgba(36, 38, 36, ${VISUALS.grid.screenMinorOpacity})`,
+  "--grid-major": `rgba(32, 39, 42, ${VISUALS.grid.screenMajorOpacity})`,
+  "--grid-minor": `rgba(32, 39, 42, ${VISUALS.grid.screenMinorOpacity})`,
   "--grid-columns": VISUALS.grid.screenColumns,
   "--grid-rows": VISUALS.grid.screenRows,
+  "--reticle-x": `${VISUALS.reticle.x * 100}%`,
+  "--reticle-y": `${VISUALS.reticle.y * 100}%`,
 } as CSSProperties;
 
 export const metadata: Metadata = {
@@ -46,7 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${sans.variable} ${mono.variable}`}
+      className={`${sans.variable} ${titleFont.variable}`}
       style={themeStyle}
       suppressHydrationWarning
     >

@@ -4,8 +4,6 @@ import {
   angularDifference,
   clamp,
   formatGridLabel,
-  formatLatitude,
-  formatLongitude,
   getGraticuleInterval,
   getVisibleSpan,
 } from "./geo";
@@ -30,7 +28,6 @@ export class GraticuleManager {
   private readonly context: CanvasRenderingContext2D | null;
   private readonly viewMatrix: Matrix4;
   private readonly screenPoint: Cartesian2;
-  private readonly groundPoint: Cartesian3;
   private readonly layers: GraticuleLayer[] = [];
   private needsDraw = true;
   private lastLens = 0;
@@ -45,7 +42,6 @@ export class GraticuleManager {
     this.context = canvas.getContext("2d");
     this.viewMatrix = new Cesium.Matrix4();
     this.screenPoint = new Cesium.Cartesian2();
-    this.groundPoint = new Cesium.Cartesian3();
   }
 
   update(height: number, centerLon: number, centerLat: number, dt: number): void {
@@ -240,33 +236,6 @@ export class GraticuleManager {
       }
     }
 
-    // These ticks report the ellipsoid intersection at the marked crossing
-    // of the secondary *screen* grid, rather than implying its axes are meridians.
-    if (width >= 600) {
-      for (const [column, row] of grid.screenSamples) {
-        const x = width * column / grid.screenColumns;
-        const y = height * row / grid.screenRows;
-        screenPoint.x = x;
-        screenPoint.y = y;
-        const ground = camera.pickEllipsoid(screenPoint, ellipsoid, this.groundPoint);
-        if (!ground) continue;
-        const location = ellipsoid.cartesianToCartographic(ground);
-        const label = `${formatLatitude(Cesium.Math.toDegrees(location.latitude))} ${formatLongitude(Cesium.Math.toDegrees(location.longitude))}`;
-        if (this.drawLabel(context, label, x + 7, y - 5, width, height, occupied, {
-          size: grid.screenLabelSize, opacity: 0.67, rightAligned: false, below: false,
-        })) {
-          context.beginPath();
-          context.moveTo(x - 3, y);
-          context.lineTo(x + 3, y);
-          context.moveTo(x, y - 3);
-          context.lineTo(x, y + 3);
-          context.strokeStyle = grid.lineColor;
-          context.lineWidth = 0.6;
-          context.globalAlpha = 0.66;
-          context.stroke();
-        }
-      }
-    }
     context.globalAlpha = 1;
   }
 
@@ -281,7 +250,7 @@ export class GraticuleManager {
     options: { size: number; opacity: number; rightAligned: boolean; below: boolean },
   ): boolean {
     const { size, opacity, rightAligned, below } = options;
-    // Allow room beyond IBM Plex Mono's 0.6 em advance for the outline.
+    // Allow room beyond Tenor Sans's typical advance for the outline.
     const width = text.length * size * 0.66;
     const height = size * 1.25;
     const left = rightAligned ? x - width : x;
@@ -299,7 +268,7 @@ export class GraticuleManager {
     ) return false;
 
     occupied.push(bounds);
-    context.font = `500 ${size}px ${this.labelFont}`;
+    context.font = `400 ${size}px ${this.labelFont}`;
     context.textAlign = rightAligned ? "right" : "left";
     context.textBaseline = below ? "top" : "bottom";
     context.lineWidth = grid.labelOutlineWidth;

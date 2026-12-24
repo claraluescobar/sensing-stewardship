@@ -16,28 +16,40 @@ export default function ViewportFrame({ viewInfo }: ViewportFrameProps) {
       <div className="viewport-grid" />
 
       <div className="viewport-readout viewport-readout-left">
-        <span className="readout-label">Centre</span>
-        <span className="readout-value">
-          {viewInfo
-            ? `${formatLatitude(viewInfo.centerLat)}  ${formatLongitude(
-                viewInfo.centerLon,
-              )}`
-            : "—"}
+        <span className="readout-heading">Focal point</span>
+        <span className="readout-item">
+          <span className="readout-label">Latitude</span>{" "}
+          <span className="readout-value">
+            {viewInfo?.focalValid ? formatLatitude(viewInfo.focalLat) : "—"}
+          </span>
+        </span>
+        <span className="readout-item">
+          <span className="readout-label">Longitude</span>{" "}
+          <span className="readout-value">
+            {viewInfo?.focalValid ? formatLongitude(viewInfo.focalLon) : "—"}
+          </span>
         </span>
       </div>
 
       <div className="viewport-readout viewport-readout-right">
+        <span className="readout-heading">Camera</span>
         <span className="readout-item">
-          <span className="readout-label">Alt</span>{" "}
-          {viewInfo ? formatAltitude(viewInfo.height) : "—"}
+          <span className="readout-label">Altitude</span>{" "}
+          <span className="readout-value">
+            {viewInfo ? formatAltitude(viewInfo.height) : "—"}
+          </span>
         </span>
         <span className="readout-item">
-          <span className="readout-label">Grid</span>{" "}
-          {viewInfo ? `${viewInfo.interval}°` : "—"}
+          <span className="readout-label">Heading</span>{" "}
+          <span className="readout-value">
+            {viewInfo ? formatHeading(viewInfo.heading) : "—"}
+          </span>
         </span>
         <span className="readout-item">
-          <span className="readout-label">Hdg</span>{" "}
-          {viewInfo ? formatHeading(viewInfo.heading) : "—"}
+          <span className="readout-label">Grid interval</span>{" "}
+          <span className="readout-value">
+            {viewInfo ? `${viewInfo.interval}°` : "—"}
+          </span>
         </span>
       </div>
     </div>

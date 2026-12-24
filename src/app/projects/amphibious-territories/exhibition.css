@@ -41,7 +41,7 @@
 }
 .am-header > a { color: var(--am-muted); }
 .am-header > a:last-child { text-align: right; }
-.am-header > span { font-weight: 500; }
+.am-header > span { font-weight: 400; }
 .am-intro {
   z-index: 2;
   background: radial-gradient(ellipse at 58% 49%, #03050492, #030504e8 73%, #030504);
@@ -77,14 +77,25 @@
   letter-spacing: .035em;
   color: var(--am-muted);
 }
-.am-intro h1, .am-sources h1 {
-  font-weight: 400;
+.am-sources h1 {
+  font-family: var(--font-observatory-title), "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
   letter-spacing: -.055em;
   line-height: .97;
   font-size: clamp(3.15rem, 8.2vw, 8rem);
   margin: .2em 0;
 }
-.am-intro h1 { min-height: 1em; }
+.am-intro h1 {
+  min-height: 1em;
+  margin: .2em 0;
+  font-family: var(--font-observatory-title), "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(3.15rem, 8.2vw, 8rem);
+  letter-spacing: .03em;
+  line-height: .97;
+  text-shadow: none;
+  filter: none;
+}
 .am-subtitle { font-size: clamp(1rem, 2.6vw, 1.6rem); min-height: 1.55em; }
 .am-location { min-height: 1.6em; margin-top: .65rem; }
 .am-typed i {
@@ -105,6 +116,17 @@
 }
 .am-narrative.is-visible { opacity: 1; }
 .am-media-note { position: absolute; left: clamp(20px, 4.4vw, 74px); bottom: 91px; z-index: 2; max-width: calc(100% - 40px); }
+.am-intro .am-index, .am-intro .am-location, .am-intro .am-media-note {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: .045em;
+}
+.am-intro .am-subtitle, .am-intro .am-narrative {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+.am-intro .am-subtitle { letter-spacing: .025em; }
+.am-intro .am-narrative { letter-spacing: .012em; }
 .am-reconstruction { bottom: 124px; }
 .am-phase {
   position: absolute;
@@ -313,7 +335,7 @@
   background: #060b08b8;
 }
 .am-provenance p:not(.am-index) { font-size: .72rem; line-height: 1.55; color: var(--am-muted); }
-.am-provenance strong { color: var(--am-ink); font-weight: 500; }
+.am-provenance strong { color: var(--am-ink); font-weight: 400; }
 .am-inspect-status { display: grid; gap: .35rem; }
 .am-inspection dl { display: grid; gap: .55rem; margin: .8rem 0; font-size: .75rem; }
 .am-inspection dl > div { display: grid; gap: .15rem; padding-top: .5rem; border-top: 1px solid #222a23; }

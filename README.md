@@ -69,8 +69,9 @@ The landing globe is built on CesiumJS with a custom post-processing chain and a
 
 - **Satellite imagery** — [Sentinel-2 cloudless 2020](https://cloudless.eox.at) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2020), licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Attribution is shown on the landing page and in the About panel. **This licence is non-commercial:** if this site is used commercially, replace the EOX layer or obtain a commercial licence from EOX.
 - **Fallback imagery & ocean mask** — [Natural Earth](https://www.naturalearthdata.com/) (public domain), including Natural Earth II bundled with CesiumJS and the Natural Earth 1:10m Ocean mask.
+- **Mineral relief** — adapted from [Dark Rock 02](https://polyhaven.com/a/dark_rock_02) and [Marble Rock 01](https://polyhaven.com/a/marble_rock_01) by Amal Kumar and [Plastered Stone Wall](https://polyhaven.com/a/plastered_stone_wall) by Rob Tuytel for Poly Haven ([CC0](https://polyhaven.com/license)).
 - **Libraries** — [CesiumJS](https://cesium.com/platform/cesiumjs/) (Apache-2.0), [Three.js](https://threejs.org/) (MIT), [Next.js](https://nextjs.org/) (MIT), React (MIT).
-- **Typefaces** — Geist, Space Grotesk and IBM Plex Mono, served via `next/font` under the SIL Open Font License 1.1.
+- **Typefaces** — Cormorant Garamond, Space Grotesk and IBM Plex Mono, served via `next/font` under the SIL Open Font License 1.1.
 - **Amphibious Territories** — no third-party models, recordings or documentary media are currently bundled. Any future assets must record creator and licence in `src/config/amphibious/assets.ts` and on the sources page.
 
 ## Editing the exhibition

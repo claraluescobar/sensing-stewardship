@@ -139,6 +139,11 @@ export default function Observatory() {
         <WebGLFallback project={project} onSelect={handleSelectProject} />
       )}
 
+      <div
+        className="mineral-surface"
+        data-visible={status !== "loading"}
+        aria-hidden="true"
+      />
       <ViewportFrame viewInfo={viewInfo} />
       <InterfaceOverlay
         project={project}

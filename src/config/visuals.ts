@@ -8,24 +8,28 @@ const BASE_VIEW_HEIGHT = 16_800_000;
  */
 export const VISUALS = {
   palette: {
-    backdrop: "#bfc2bc",
-    backdropDeep: "#929893",
-    backdropLight: "#eeeee6",
-    ink: "#242624",
-    inkSoft: "rgba(36, 38, 36, 0.68)",
-    inkMuted: "rgba(36, 38, 36, 0.5)",
-    inkFaint: "rgba(36, 38, 36, 0.34)",
-    paper: "#f1f1ed",
-    starLight: "#f5f5f1",
-    starMid: "#d3d5d1",
-    starShade: "#9ea19d",
+    backdrop: "#b4bcc0",
+    backdropDeep: "#8c969b",
+    backdropLight: "#eff2f2",
+    ink: "#20272a",
+    inkSoft: "rgba(32, 39, 42, 0.68)",
+    inkMuted: "rgba(32, 39, 42, 0.5)",
+    inkFaint: "rgba(32, 39, 42, 0.34)",
+    paper: "#f3f5f4",
+    starLight: "#f7f9f8",
+    starMid: "#d6dde0",
+    starShade: "#a0aab0",
   },
   typography: {
-    titleFamily: "var(--font-observatory-title), var(--font-display)",
-    titleWeight: 200,
-    titleSize: "clamp(16px, min(3.35vw, 4.6svh), 42px)",
-    titleLeading: 1.04,
-    titleColumnGap: "clamp(8px, 1.1vw, 19px)",
+    titleFamily:
+      'var(--font-observatory-title), "Cormorant Garamond", Georgia, serif',
+    titleWeight: 300,
+    titleSize: "min(7.45svh, clamp(32px, 5.3vw, 102px))",
+    titleLeading: 1,
+    titleColumnGap: "clamp(12px, 1.5vw, 25px)",
+    titleRowGap: "calc(var(--identity-size) * 0.06)",
+    titleColumnWidth: "0.84em",
+    titleVerticalInset: "clamp(12px, 2.8svh, 36px)",
   },
   globe: {
     /** Apparent radius multiplier relative to the original default view. */
@@ -53,16 +57,16 @@ export const VISUALS = {
     },
   },
   backplate: {
-    graphite: "#686e71",
-    silver: "#c7caca",
-    pearl: "#f4f2e9",
+    graphite: "#525d63",
+    silver: "#c8d0d3",
+    pearl: "#f7f8f5",
     // Screen-space positions are measured from the lower-left.
-    pearlWindow: [0.18, 0.57],
-    silverWindow: [0.88, 0.77],
-    graphitePocket: [0.81, 0.19],
-    leakPosition: [0.22, 0.32],
-    leakIntensity: 0.36,
-    emulsionMottling: 0.048,
+    pearlWindow: [0.16, 0.68],
+    silverWindow: [0.86, 0.78],
+    graphitePocket: [0.84, 0.16],
+    leakPosition: [0.19, 0.32],
+    leakIntensity: 0.34,
+    emulsionMottling: 0.055,
   },
   land: {
     shadow: 0.30,
@@ -112,12 +116,10 @@ export const VISUALS = {
     highlightSoftness: 0.19,
   },
   grid: {
-    screenMajorOpacity: 0.069,
-    screenMinorOpacity: 0.018,
+    screenMajorOpacity: 0.1,
+    screenMinorOpacity: 0.028,
     screenColumns: 8,
     screenRows: 6,
-    screenSamples: [[3, 2], [6, 4]],
-    screenLabelSize: 8.5,
     /** Silver linework reads against the darker graphite-toned imagery. */
     lineColor: "#f3f4f0",
     lineOpacity: 0.54,
@@ -139,6 +141,11 @@ export const VISUALS = {
     edgeInset: 14,
     leaderLength: "clamp(16px, 2.6vw, 34px)",
     leaderOpacity: 0.83,
+  },
+  reticle: {
+    // Centre of the visible globe: the canvas extends 11% past the right edge.
+    x: 0.555,
+    y: 0.5,
   },
 } as const;
 

@@ -17,6 +17,9 @@ import { GraticuleManager } from "@/lib/graticule";
 export type ViewInfo = {
   centerLat: number;
   centerLon: number;
+  focalLat: number;
+  focalLon: number;
+  focalValid: boolean;
   height: number;
   interval: number;
   heading: number;
@@ -49,19 +52,19 @@ function supportsWebGL(): boolean {
   }
 }
 
-function readMonoFont(): string {
+function readSecondaryFont(): string {
   if (typeof window === "undefined") {
-    return "monospace";
+    return "sans-serif";
   }
   const probe = document.createElement("span");
   probe.style.position = "absolute";
   probe.style.visibility = "hidden";
-  probe.style.fontFamily = "var(--font-mono)";
+  probe.style.fontFamily = "var(--font-display)";
   probe.textContent = "0";
   document.body.appendChild(probe);
   const value = getComputedStyle(probe).fontFamily.trim();
   probe.remove();
-  return value || "monospace";
+  return value || "sans-serif";
 }
 
 declare global {
@@ -336,7 +339,7 @@ const GlobeCanvas = forwardRef<GlobeHandle, GlobeCanvasProps>(
         const optics = addGlobePostProcess(Cesium, scene, prefersReducedMotion);
         eventCleanups.push(optics.dispose);
 
-        const labelFont = readMonoFont();
+        const labelFont = readSecondaryFont();
         const startGraticule = () => {
           if (disposed || !viewer || graticule) {
             return;
@@ -463,10 +466,32 @@ const GlobeCanvas = forwardRef<GlobeHandle, GlobeCanvasProps>(
             );
           }
 
+          // The reticle is fixed in visible screen space; intersect its exact
+          // viewing ray with the ellipsoid rather than reusing viewport centre.
+          const focal = camera.pickEllipsoid(
+            new Cesium.Cartesian2(
+              viewportWidth * VISUALS.reticle.x,
+              viewportHeight * VISUALS.reticle.y,
+            ),
+            ellipsoid,
+          );
+          let focalLon = 0;
+          let focalLat = 0;
+          let focalValid = false;
+          if (focal) {
+            const cartographic = ellipsoid.cartesianToCartographic(focal);
+            focalLon = Cesium.Math.toDegrees(cartographic.longitude);
+            focalLat = Cesium.Math.toDegrees(cartographic.latitude);
+            focalValid = true;
+          }
+
           const height = camera.positionCartographic.height;
           onViewInfoRef.current({
             centerLat,
             centerLon,
+            focalLat,
+            focalLon,
+            focalValid,
             height,
             interval: getGraticuleInterval(height),
             heading: camera.heading,

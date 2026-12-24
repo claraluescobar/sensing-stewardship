@@ -1,5 +1,24 @@
+import type { CSSProperties } from "react";
 import type { Project } from "@/config/project";
 import type { ViewInfo } from "./GlobeCanvas";
+
+const TITLE_COLUMNS = [
+  { word: "SENSING" },
+  { word: "STEWARDSHIP" },
+] as const;
+
+const HORIZONTAL_GUIDES = [
+  { count: 7, rows: [0, 3, 6] },
+  { count: 11, rows: [0, 4, 7, 10] },
+].flatMap(({ count, rows }) => rows.map((row) => ({ count, row })));
+
+const VERTICAL_GUIDES: CSSProperties[] = [
+  { left: 0 },
+  { left: "calc(var(--identity-column-width) / 2)" },
+  { left: "calc(50% - var(--identity-gap) / 2)" },
+  { left: "calc(100% - var(--identity-column-width) / 2)" },
+  { right: 0 },
+];
 
 type InterfaceOverlayProps = {
   project: Project;
@@ -17,10 +36,8 @@ export default function InterfaceOverlay({
   viewInfo,
   ready,
   aboutOpen,
-  soundOn,
   onToggleAbout,
   onResetView,
-  onToggleSound,
 }: InterfaceOverlayProps) {
   return (
     <div className={`interface-overlay ${ready ? "is-ready" : ""}`}>
@@ -28,16 +45,41 @@ export default function InterfaceOverlay({
         <h1 className="identity-title">
           <span className="sr-only">Sensing Stewardship</span>
           <span className="identity-columns" aria-hidden="true">
-            {["SENSING", "STEWARDSHIP"].map((word) => (
-              <span className="identity-column" key={word}>
+            {TITLE_COLUMNS.map(({ word }) => (
+              <span
+                className="identity-column"
+                key={word}
+                style={{ "--letter-count": word.length } as CSSProperties}
+              >
                 {Array.from(word, (letter, index) => (
-                  <span key={index}>{letter}</span>
+                  <span className="identity-letter" key={index}>
+                    {letter}
+                  </span>
                 ))}
               </span>
             ))}
           </span>
+          <span className="identity-construction" aria-hidden="true">
+            {HORIZONTAL_GUIDES.map(({ count, row }) => (
+              <span
+                className="title-guide title-guide-horizontal"
+                key={`h-${count}-${row}`}
+                style={{ gridRow: row + 1 }}
+              />
+            ))}
+            {VERTICAL_GUIDES.map((position, index) => (
+              <span
+                className="title-guide title-guide-vertical"
+                key={`v-${index}`}
+                style={position}
+              />
+            ))}
+          </span>
         </h1>
-        <p className="identity-subtitle">A planetary observatory of care</p>
+        <p className="identity-subtitle">
+          <span className="identity-subtitle-rule" aria-hidden="true" />
+          A planetary observatory of care
+        </p>
       </header>
 
       <nav className="primary-nav" aria-label="Primary">
@@ -52,15 +94,6 @@ export default function InterfaceOverlay({
           aria-controls="about-panel"
         >
           About
-        </button>
-        <button
-          type="button"
-          className="nav-link"
-          onClick={onToggleSound}
-          aria-pressed={soundOn}
-        >
-          Sound
-          <span className="nav-state">{soundOn ? "On" : "Off"}</span>
         </button>
       </nav>
 
@@ -140,7 +173,7 @@ export default function InterfaceOverlay({
             Globe — CesiumJS (Apache-2.0); exhibition scenes — Three.js (MIT)
           </span>
           <span>
-            Typefaces — Geist, Space Grotesk, IBM Plex Mono (SIL OFL 1.1)
+            Typefaces — Cormorant Garamond and Tenor Sans (SIL OFL 1.1)
           </span>
         </div>
         <button
