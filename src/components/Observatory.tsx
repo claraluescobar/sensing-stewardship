@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LA_MILAGROSA, type Project } from "@/config/project";
+import { CASE_STUDIES } from "@/config/caseStudies";
 import GlobeCanvas, { type GlobeHandle, type ViewInfo } from "./GlobeCanvas";
 import InterfaceOverlay from "./InterfaceOverlay";
 import LoadingVeil from "./LoadingVeil";
@@ -116,8 +117,11 @@ export default function Observatory() {
     <main
       className={`observatory ${status === "ready" ? "is-ready" : ""} ${
         leaving ? "is-leaving" : ""
-      }`}
+      } ${aboutOpen ? "is-about-open" : ""}`}
     >
+      <div className="viewport-grid-field" aria-hidden="true">
+        <div className="viewport-grid" />
+      </div>
       {status !== "unsupported" ? (
         <>
           <GlobeCanvas
@@ -146,11 +150,11 @@ export default function Observatory() {
       />
       <ViewportFrame viewInfo={viewInfo} />
       <InterfaceOverlay
-        project={project}
-        viewInfo={viewInfo}
         ready={status !== "loading"}
         aboutOpen={aboutOpen}
         soundOn={soundOn}
+        caseStudies={CASE_STUDIES}
+        onSelectProject={handleSelectProject}
         onToggleAbout={() => setAboutOpen((open) => !open)}
         onResetView={handleResetView}
         onToggleSound={() => {

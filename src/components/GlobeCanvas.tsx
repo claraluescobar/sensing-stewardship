@@ -206,7 +206,7 @@ const GlobeCanvas = forwardRef<GlobeHandle, GlobeCanvasProps>(
           showRenderLoopErrors: false,
           contextOptions: {
             webgl: {
-              alpha: false,
+              alpha: true,
               antialias: true,
               preserveDrawingBuffer: false,
             },
@@ -224,9 +224,7 @@ const GlobeCanvas = forwardRef<GlobeHandle, GlobeCanvasProps>(
         const globe = scene.globe;
         const ellipsoid = globe.ellipsoid;
 
-        scene.backgroundColor = Cesium.Color.fromCssColorString(
-          VISUALS.palette.backdrop,
-        );
+        scene.backgroundColor = Cesium.Color.TRANSPARENT;
 
         const removeRenderError = scene.renderError.addEventListener(
           (_scene, error) => {
@@ -362,7 +360,132 @@ const GlobeCanvas = forwardRef<GlobeHandle, GlobeCanvasProps>(
         const scratchWin = new Cesium.Cartesian2();
         const scratchP = new Cesium.Cartesian3();
         const scratchC = new Cesium.Cartesian3();
+        const inverseRadii = new Cesium.Cartesian3(
+          1 / ellipsoid.radii.x,
+          1 / ellipsoid.radii.y,
+          1 / ellipsoid.radii.z,
+        );
+        const silhouetteCamera = new Cesium.Cartesian3();
+        const silhouetteNormal = new Cesium.Cartesian3();
+        const silhouetteRef = new Cesium.Cartesian3();
+        const silhouetteU = new Cesium.Cartesian3();
+        const silhouetteV = new Cesium.Cartesian3();
+        const silhouettePoint = new Cesium.Cartesian3();
+        const silhouetteWin = new Cesium.Cartesian2();
+        const silhouette = {
+          x: Number.NaN,
+          y: Number.NaN,
+          rx: Number.NaN,
+          ry: Number.NaN,
+        };
+        let lastSilhouetteUpdate = -Infinity;
         let closeView = -1;
+
+        // The editorial grid sits above the opaque photographic globe plate,
+        // so cut its silhouette out of the grid to keep the grid behind the
+        // globe visually. Sample the ellipsoid's projected limb in CSS pixels.
+        const updateEditorialGridMask = (now: number) => {
+          if (now - lastSilhouetteUpdate < 90) {
+            return;
+          }
+          lastSilhouetteUpdate = now;
+          Cesium.Cartesian3.multiplyComponents(
+            scene.camera.positionWC,
+            inverseRadii,
+            silhouetteCamera,
+          );
+          const distance = Cesium.Cartesian3.magnitude(silhouetteCamera);
+          if (!(distance > 1.0002)) {
+            return;
+          }
+          const inverseDistance = 1 / distance;
+          const ringRadius = Math.sqrt(
+            Math.max(0, 1 - inverseDistance * inverseDistance),
+          );
+          Cesium.Cartesian3.normalize(silhouetteCamera, silhouetteNormal);
+          if (Math.abs(silhouetteNormal.z) < 0.9) {
+            silhouetteRef.x = 0;
+            silhouetteRef.y = 0;
+            silhouetteRef.z = 1;
+          } else {
+            silhouetteRef.x = 1;
+            silhouetteRef.y = 0;
+            silhouetteRef.z = 0;
+          }
+          Cesium.Cartesian3.cross(
+            silhouetteNormal,
+            silhouetteRef,
+            silhouetteU,
+          );
+          Cesium.Cartesian3.normalize(silhouetteU, silhouetteU);
+          Cesium.Cartesian3.cross(
+            silhouetteNormal,
+            silhouetteU,
+            silhouetteV,
+          );
+
+          let minX = Infinity;
+          let minY = Infinity;
+          let maxX = -Infinity;
+          let maxY = -Infinity;
+          let projected = 0;
+          const samples = 32;
+          for (let index = 0; index < samples; index += 1) {
+            const angle = (index / samples) * Math.PI * 2;
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
+            const px =
+              silhouetteNormal.x * inverseDistance +
+              (silhouetteU.x * cos + silhouetteV.x * sin) * ringRadius;
+            const py =
+              silhouetteNormal.y * inverseDistance +
+              (silhouetteU.y * cos + silhouetteV.y * sin) * ringRadius;
+            const pz =
+              silhouetteNormal.z * inverseDistance +
+              (silhouetteU.z * cos + silhouetteV.z * sin) * ringRadius;
+            silhouettePoint.x = px * ellipsoid.radii.x;
+            silhouettePoint.y = py * ellipsoid.radii.y;
+            silhouettePoint.z = pz * ellipsoid.radii.z;
+            const win = Cesium.SceneTransforms.worldToWindowCoordinates(
+              scene,
+              silhouettePoint,
+              silhouetteWin,
+            );
+            if (!win || !Number.isFinite(win.x) || !Number.isFinite(win.y)) {
+              continue;
+            }
+            projected += 1;
+            minX = Math.min(minX, win.x);
+            maxX = Math.max(maxX, win.x);
+            minY = Math.min(minY, win.y);
+            maxY = Math.max(maxY, win.y);
+          }
+          if (projected < 8) {
+            return;
+          }
+          const next = {
+            x: (minX + maxX) / 2,
+            y: (minY + maxY) / 2,
+            rx: Math.max(0, (maxX - minX) / 2),
+            ry: Math.max(0, (maxY - minY) / 2),
+          };
+          if (
+            Math.abs(next.x - silhouette.x) < 0.25 &&
+            Math.abs(next.y - silhouette.y) < 0.25 &&
+            Math.abs(next.rx - silhouette.rx) < 0.25 &&
+            Math.abs(next.ry - silhouette.ry) < 0.25
+          ) {
+            return;
+          }
+          silhouette.x = next.x;
+          silhouette.y = next.y;
+          silhouette.rx = next.rx;
+          silhouette.ry = next.ry;
+          viewport.style.setProperty("--globe-x", `${next.x.toFixed(2)}px`);
+          viewport.style.setProperty("--globe-y", `${next.y.toFixed(2)}px`);
+          viewport.style.setProperty("--globe-rx", `${next.rx.toFixed(2)}px`);
+          viewport.style.setProperty("--globe-ry", `${next.ry.toFixed(2)}px`);
+        };
 
         const updateScreenState = () => {
           optics.update(viewportWidth, canvasWidth, viewportHeight);
@@ -372,6 +495,7 @@ const GlobeCanvas = forwardRef<GlobeHandle, GlobeCanvasProps>(
             closeView = nextCloseView;
             viewport.style.setProperty("--close-view", closeView.toFixed(3));
           }
+          updateEditorialGridMask(performance.now());
         };
 
         const updateMarker = () => {

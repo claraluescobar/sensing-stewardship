@@ -13,8 +13,6 @@ type ViewportFrameProps = {
 export default function ViewportFrame({ viewInfo }: ViewportFrameProps) {
   return (
     <div className="viewport-frame" aria-hidden="true">
-      <div className="viewport-grid" />
-
       <div className="viewport-readout viewport-readout-left">
         <span className="readout-heading">Focal point</span>
         <span className="readout-item">
