@@ -1,6 +1,7 @@
 import * as T from "three";
 import type { EnvironmentConfig, MaterialKey } from "@/config/amphibious/environment";
 import type { TextureSet } from "./textures";
+import { patchPerimeterFade } from "./boundary";
 
 export type Uniform<T> = { value: T };
 export type DissolveUniform = Uniform<number>;
@@ -8,11 +9,23 @@ export type DissolveUniform = Uniform<number>;
 export type SharedUniforms = {
   uTime: Uniform<number>;
   uWaterLevel: Uniform<number>;
+  uGroundDryness: Uniform<number>;
 };
 
 export type SeasonalUniforms = {
   uFoliage: Uniform<number>;
   uCanopyGrowth: Uniform<number>;
+};
+
+export type PhotographicSurface = {
+  color: T.Texture;
+  normal: T.Texture;
+  arm: T.Texture;
+};
+
+export type PhotographicSurfaces = {
+  bark?: PhotographicSurface;
+  ground?: PhotographicSurface;
 };
 
 const NOISE_GLSL = `
@@ -41,6 +54,10 @@ type EnhanceOptions = {
   seasonal?: SeasonalUniforms;
   edgeColor?: string;
   edgeStrength?: number;
+  colorGrade?: "olive" | "bark";
+  ground?: boolean;
+  waterLevel?: Uniform<number>;
+  dryness?: Uniform<number>;
 };
 
 export function enhanceMaterial(material: T.MeshPhysicalMaterial, options: EnhanceOptions) {
@@ -49,9 +66,13 @@ export function enhanceMaterial(material: T.MeshPhysicalMaterial, options: Enhan
   const edgeStrength = options.edgeStrength ?? 1.35;
   const staticFoliage = { value: 1 };
   const staticGrowth = { value: 1 };
+  const staticWaterLevel = { value: -100 };
+  const staticDryness = { value: 0 };
   material.onBeforeCompile = shader => {
     shader.uniforms.uDissolve = options.dissolve;
     shader.uniforms.uTime = options.time;
+    shader.uniforms.uAmWaterLevel = options.waterLevel ?? staticWaterLevel;
+    shader.uniforms.uAmGroundDryness = options.dryness ?? staticDryness;
     shader.uniforms.uSway = { value: sway };
     shader.uniforms.uEdgeColor = { value: edgeColor };
     shader.uniforms.uEdgeStrength = { value: edgeStrength };
@@ -79,7 +100,7 @@ export function enhanceMaterial(material: T.MeshPhysicalMaterial, options: Enhan
       vAmWorldPos = (modelMatrix * amLocal).xyz;`,
     );
 
-    shader.fragmentShader = `uniform float uDissolve;\nuniform float uTime;\nuniform float uSway;\nuniform float uEdgeStrength;\nuniform vec3 uEdgeColor;\nuniform float uFoliage;\nvarying vec3 vAmWorldPos;\n${NOISE_GLSL}\n` + shader.fragmentShader;
+    shader.fragmentShader = `uniform float uDissolve;\nuniform float uTime;\nuniform float uSway;\nuniform float uEdgeStrength;\nuniform vec3 uEdgeColor;\nuniform float uFoliage;\nuniform float uAmWaterLevel;\nuniform float uAmGroundDryness;\nvarying vec3 vAmWorldPos;\n${NOISE_GLSL}\n` + shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <clipping_planes_fragment>",
       `#include <clipping_planes_fragment>
@@ -89,8 +110,61 @@ export function enhanceMaterial(material: T.MeshPhysicalMaterial, options: Enhan
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <color_fragment>",
       `#include <color_fragment>
-      diffuseColor.rgb *= mix(vec3(0.8, 0.79, 0.7), vec3(1.0), uFoliage);`,
+      diffuseColor.rgb *= mix(vec3(0.8, 0.79, 0.7), vec3(1.0), uFoliage);
+      ${options.colorGrade ? `float amLuma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(amLuma), ${options.colorGrade === "olive" ? "0.52" : "0.34"});
+      diffuseColor.rgb *= ${options.colorGrade === "olive" ? "vec3(0.88, 0.91, 0.73)" : "vec3(0.94, 0.83, 0.7)"};` : ""}
+      ${options.ground ? `
+      // World-space sediment variation breaks the tiled map into irregular damp
+      // and drier soil patches with decomposing leaf litter and fine grit.
+      vec2 amGroundXZ = vAmWorldPos.xz;
+      float amGroundLuma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(amGroundLuma) * vec3(1.04, 0.96, 0.88), 0.46);
+      float amMacro = amNoise(vec3(amGroundXZ * 0.17, 1.37)) * 0.62 + amNoise(vec3(amGroundXZ * 0.53, 4.21)) * 0.38;
+      float amPatch = smoothstep(0.36, 0.68, amMacro);
+      float amMid = amNoise(vec3(amGroundXZ * 1.9, 7.7));
+      float amGrit = amNoise(vec3(amGroundXZ * 11.5, 2.3));
+      float amLitter = smoothstep(0.7, 0.84, amNoise(vec3(amGroundXZ * 4.6, 9.1)));
+      vec3 amMudTone = mix(vec3(0.94, 0.88, 0.78), vec3(0.40, 0.39, 0.38), amPatch);
+      amMudTone *= 0.8 + amMid * 0.28;
+      amMudTone *= 0.86 + amGrit * 0.26;
+      diffuseColor.rgb *= amMudTone;
+      diffuseColor.rgb += vec3(0.032, 0.025, 0.016) * amLitter * (1.0 - amPatch * 0.45);
+      // Receding water leaves a narrowing damp band just above the waterline;
+      // the newly exposed terrace progressively dries lighter and more matte.
+      float amAboveWater = max(0.0, vAmWorldPos.y - uAmWaterLevel);
+      float amWetWidth = mix(1.25, 0.42, uAmGroundDryness);
+      float amWetBand = (1.0 - smoothstep(0.0, amWetWidth, amAboveWater)) * mix(1.0, 0.78, uAmGroundDryness);
+      float amDryExposure = (1.0 - amWetBand) * smoothstep(0.0, 0.6, amAboveWater);
+      diffuseColor.rgb *= mix(vec3(1.0), vec3(0.66, 0.70, 0.67), amWetBand * 0.78);
+      diffuseColor.rgb *= mix(vec3(1.0), vec3(1.17, 1.10, 0.99), amDryExposure * mix(0.22, 0.9, uAmGroundDryness));
+      ` : ""}
+      float amBelowWater = smoothstep(0.0, 0.16, uAmWaterLevel - vAmWorldPos.y);
+      if (amBelowWater > 0.001) {
+        float amSubmergeDepth = clamp((uAmWaterLevel - vAmWorldPos.y) / 3.4, 0.0, 1.0);
+        vec3 amWaterTint = mix(vec3(0.7, 0.78, 0.7), vec3(0.25, 0.33, 0.29), amSubmergeDepth);
+        diffuseColor.rgb *= mix(vec3(1.0), amWaterTint, amBelowWater * (0.35 + 0.55 * amSubmergeDepth));
+      }`,
     );
+    if (options.ground) {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <roughnessmap_fragment>",
+        `#include <roughnessmap_fragment>
+        roughnessFactor = clamp(roughnessFactor * mix(0.72, 1.14, amPatch) + (amGrit - 0.5) * 0.16, 0.4, 1.0);
+        roughnessFactor = clamp(mix(roughnessFactor, roughnessFactor * 0.48, amWetBand)
+          + amDryExposure * uAmGroundDryness * 0.1, 0.28, 1.0);`,
+      );
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <normal_fragment_maps>",
+        `#include <normal_fragment_maps>
+        float amBumpH = amNoise(vec3(amGroundXZ * 15.0, 3.0));
+        vec2 amBump = vec2(
+          amNoise(vec3((amGroundXZ + vec2(0.055, 0.0)) * 15.0, 3.0)) - amBumpH,
+          amNoise(vec3((amGroundXZ + vec2(0.0, 0.055)) * 15.0, 3.0)) - amBumpH
+        );
+        normal = normalize(normal + (viewMatrix * vec4(amBump.x, 0.0, amBump.y, 0.0) * 2.1).xyz);`,
+      );
+    }
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <emissivemap_fragment>",
       `#include <emissivemap_fragment>
@@ -100,7 +174,8 @@ export function enhanceMaterial(material: T.MeshPhysicalMaterial, options: Enhan
       }`,
     );
   };
-  material.customProgramCacheKey = () => `am-pbr-${sway > 0 ? "sway" : "still"}`;
+  material.customProgramCacheKey = () => `am-pbr-${sway > 0 ? "sway" : "still"}-${options.colorGrade ?? "natural"}-${options.ground ? "ground-v2" : "plain"}`;
+  patchPerimeterFade(material, "vAmWorldPos");
   return material;
 }
 
@@ -133,6 +208,20 @@ export function createMaterialLibrary(
 ) {
   const staticDissolve: DissolveUniform = { value: 0 };
   const staticSeasonal: SeasonalUniforms = { uFoliage: { value: 1 }, uCanopyGrowth: { value: 1 } };
+  const photographic: PhotographicSurfaces = {};
+  const barkMaterials = new Set<T.MeshPhysicalMaterial>();
+  const groundMaterials = new Set<T.MeshPhysicalMaterial>();
+
+  function applySurface(material: T.MeshPhysicalMaterial, surface: PhotographicSurface) {
+    material.map = surface.color;
+    material.normalMap = surface.normal;
+    material.normalScale.set(0.7, 0.7);
+    material.aoMap = surface.arm;
+    material.roughnessMap = surface.arm;
+    material.metalnessMap = null;
+    material.bumpMap = null;
+    material.needsUpdate = true;
+  }
 
   function createPBR(
     key: MaterialKey,
@@ -163,6 +252,13 @@ export function createMaterialLibrary(
       emissive: new T.Color(options.emissive ?? "#000000"),
       emissiveIntensity: options.emissiveIntensity ?? 0,
     });
+    if (key === "bark" || key === "wetBark") {
+      barkMaterials.add(material);
+      if (photographic.bark) applySurface(material, photographic.bark);
+    } else if (key === "ground") {
+      groundMaterials.add(material);
+      if (photographic.ground) applySurface(material, photographic.ground);
+    }
     enhanceMaterial(material, {
       dissolve,
       time: shared.uTime,
@@ -170,6 +266,9 @@ export function createMaterialLibrary(
       seasonal: options.seasonal,
       edgeColor: options.edgeColor,
       edgeStrength: options.edgeStrength,
+      ground: key === "ground",
+      waterLevel: shared.uWaterLevel,
+      dryness: shared.uGroundDryness,
     });
     return material;
   }
@@ -188,12 +287,12 @@ export function createMaterialLibrary(
       }),
       wetBark: createPBR("wetBark", envDissolve, {
         name: "am-env-wet-bark",
-        color: "#b9c0b4",
+        color: "#b8b4ac",
         map: textures.bark.map,
         bumpMap: textures.bark.bumpMap,
         bumpScale: 0.42,
         roughnessMap: textures.bark.roughnessMap,
-        envMapIntensity: 1.35,
+        envMapIntensity: 0.85,
       }),
       foliage: createPBR("foliage", envDissolve, {
         name: "am-env-foliage",
@@ -232,12 +331,12 @@ export function createMaterialLibrary(
       }),
       wetBark: createPBR("wetBark", dissolve, {
         name: "am-tree-wet-bark",
-        color: "#b9c0b4",
+        color: "#b8b4ac",
         map: textures.bark.map,
         bumpMap: textures.bark.bumpMap,
         bumpScale: 0.42,
         roughnessMap: textures.bark.roughnessMap,
-        envMapIntensity: 1.45,
+        envMapIntensity: 0.9,
       }),
       foliage: createPBR("foliage", dissolve, {
         name: "am-tree-foliage",
@@ -257,12 +356,12 @@ export function createMaterialLibrary(
     return {
       stem: createPBR("wetBark", dissolve, {
         name: "am-plant-stem",
-        color: "#9fa89a",
+        color: "#aaa69e",
         map: textures.bark.map,
         bumpMap: textures.bark.bumpMap,
         bumpScale: 0.35,
         roughnessMap: textures.bark.roughnessMap,
-        envMapIntensity: 1.2,
+        envMapIntensity: 0.85,
       }),
       foliage: createPBR("foliage", dissolve, {
         name: "am-plant-foliage",
@@ -321,14 +420,14 @@ export function createMaterialLibrary(
         clearcoat: 0.8,
         clearcoatRoughness: 0.1,
         envMapIntensity: 0.9,
-      }), { dissolve, time: shared.uTime, edgeColor: "#c6d2ca", edgeStrength: 0.4 }),
+      }), { dissolve, time: shared.uTime, edgeColor: "#c6d2ca", edgeStrength: 0.4, waterLevel: shared.uWaterLevel }),
     };
   }
 
   function createFruitMaterial(dissolve: DissolveUniform) {
     return createPBR("fruit", dissolve, {
-      name: "am-fruit",
-      color: "#d3c6a6",
+      name: "am-camu-camu-berry",
+      color: "#682f48",
       map: textures.fruit.map,
       bumpMap: textures.fruit.bumpMap,
       bumpScale: 0.25,
@@ -351,14 +450,15 @@ export function createMaterialLibrary(
 
   const ground = createPBR("ground", staticDissolve, {
     name: "am-ground",
-    color: "#a7aa98",
+    color: "#8f8274",
     map: textures.mud.map,
     bumpMap: textures.mud.bumpMap,
-    bumpScale: 0.5,
+    bumpScale: 1.1,
     roughnessMap: textures.mud.roughnessMap,
-    envMapIntensity: 0.85,
+    envMapIntensity: 0.3,
   });
-  ground.color.set("#c2c6b4");
+  ground.color.set("#8f8274");
+  ground.normalScale.set(1.35, 1.35);
 
   function createFlowerMaterial(dissolve: DissolveUniform) {
     return createPBR("foliage", dissolve, {
@@ -381,6 +481,18 @@ export function createMaterialLibrary(
 
   return {
     envDissolve,
+    usePhotographicSurfaces(surfaces: PhotographicSurfaces) {
+      Object.assign(photographic, surfaces);
+      if (surfaces.bark) {
+        for (const material of barkMaterials) applySurface(material, surfaces.bark);
+      }
+      if (surfaces.ground) {
+        for (const material of groundMaterials) {
+          applySurface(material, surfaces.ground);
+          material.normalScale.set(1.35, 1.35);
+        }
+      }
+    },
     environment: createEnvironmentMaterials(),
     ground,
     createTreeMaterials,

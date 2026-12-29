@@ -1,0 +1,13 @@
+Satellite imagery attribution — Amphibious Territories, Sensing Stewardship
+
+Contains modified Copernicus Sentinel data 2025–2026, processed by the Sensing Stewardship Amphibious Territories satellite pipeline. Sentinel-2 Level-2A surface reflectance accessed through the Element 84 Earth Search public STAC API (https://earth-search.aws.element84.com/v1). Sentinel data are subject to the Copernicus Sentinel Data Terms and Conditions (https://sentinel.esa.int/documents/247904/690755/Sentinel_Data_Legal_Notice).
+
+Dataset: Sentinel-2 Level-2A (Collection 1) surface reflectance
+STAC API: https://earth-search.aws.element84.com/v1 (public, no authentication)
+Collection: sentinel-2-c1-l2a
+Study area: Yahuarcaca lagoon system / Leticia / Amazon River, Colombia
+Study centre: -4.1878, -69.9711 (WGS 84)
+Observation period: 2025-11-01 to 2026-10-31
+Processing: see scripts/satellite/process_s2.py and README.md
+
+Modification note: cloud/shadow-masked monthly median composites, fixed UTM 19S (EPSG:32719) grid, natural-colour and monochrome grading, NDWI open-water classification. Missing observations are marked as missing, not filled.

@@ -1,0 +1,345 @@
+{
+  "schema": "sensing-stewardship.satellite.export.v1",
+  "generated_at_utc": "2026-12-27T01:15:56.160049+00:00",
+  "source_manifest": "metadata/manifest.json",
+  "date_range": [
+    "2025-11",
+    "2026-10"
+  ],
+  "crop_pixel_bounds_on_source_grid": [
+    435,
+    345,
+    705,
+    655
+  ],
+  "crop_dimensions_px": [
+    270,
+    310
+  ],
+  "crs": "EPSG:32719",
+  "source_resolution_m": [
+    30.0,
+    30.02
+  ],
+  "crop_affine_transform": [
+    30.003269,
+    0,
+    389836.432015,
+    0,
+    -30.016564,
+    9540836.36542
+  ],
+  "crop_bounds_utm": {
+    "left": 389836.432015,
+    "right": 397937.31464500003,
+    "top": 9540836.36542,
+    "bottom": 9531531.23058
+  },
+  "framing_note": "All variants and months use the same pixel crop of the original grid. PNG data are not resampled. The MP4 is a 2x nearest-neighbour editorial display of 12 held monthly composites (2 seconds each); no new observations or between-month imagery have been generated.",
+  "comparison_note": "March has much better observed coverage than April in the lake crop. Compare March and September, not April against September alone; different acquisition dates, cloud gaps, turbid water, submerged vegetation and 30-m preview pixels limit inference about flood extent.",
+  "preview_mp4": "previews/yahuarcaca-lakes-2025-2026.mp4",
+  "frames": [
+    {
+      "month": "2025-11",
+      "compositing_period": [
+        "2025-11-01",
+        "2025-11-30"
+      ],
+      "dates_used_in_composite": [
+        "2025-11-01",
+        "2025-11-09",
+        "2025-11-21",
+        "2025-11-29"
+      ],
+      "source_status": "available",
+      "whole_scene_valid_pixel_fraction": 0.8453,
+      "files": {
+        "rgb": "sequences/lakes/rgb/2025-11.png",
+        "mono": "sequences/lakes/mono/2025-11.png",
+        "water": "sequences/lakes/water/2025-11.png"
+      },
+      "crop_valid_pixel_fraction": 0.831,
+      "classified_open_water_fraction_of_valid": 0.1956,
+      "classification_note": "NDWI > 0 on monthly median reflectance; observed open water only. Missing pixels are hatched, never classified as land or water."
+    },
+    {
+      "month": "2025-12",
+      "compositing_period": [
+        "2025-12-01",
+        "2025-12-31"
+      ],
+      "dates_used_in_composite": [
+        "2025-12-01",
+        "2025-12-04",
+        "2025-12-09",
+        "2025-12-11",
+        "2025-12-19",
+        "2025-12-21",
+        "2025-12-24",
+        "2025-12-29",
+        "2025-12-31"
+      ],
+      "source_status": "available",
+      "whole_scene_valid_pixel_fraction": 0.9978,
+      "files": {
+        "rgb": "sequences/lakes/rgb/2025-12.png",
+        "mono": "sequences/lakes/mono/2025-12.png",
+        "water": "sequences/lakes/water/2025-12.png"
+      },
+      "crop_valid_pixel_fraction": 0.9918,
+      "classified_open_water_fraction_of_valid": 0.2001,
+      "classification_note": "NDWI > 0 on monthly median reflectance; observed open water only. Missing pixels are hatched, never classified as land or water."
+    },
+    {
+      "month": "2026-01",
+      "compositing_period": [
+        "2026-01-01",
+        "2026-01-31"
+      ],
+      "dates_used_in_composite": [
+        "2026-01-03",
+        "2026-01-13",
+        "2026-01-18",
+        "2026-01-28"
+      ],
+      "source_status": "available",
+      "whole_scene_valid_pixel_fraction": 0.3567,
+      "files": {
+        "rgb": "sequences/lakes/rgb/2026-01.png",
+        "mono": "sequences/lakes/mono/2026-01.png",
+        "water": "sequences/lakes/water/2026-01.png"
+      },
+      "crop_valid_pixel_fraction": 0.4431,
+      "classified_open_water_fraction_of_valid": 0.2734,
+      "classification_note": "NDWI > 0 on monthly median reflectance; observed open water only. Missing pixels are hatched, never classified as land or water."
+    },
+    {
+      "month": "2026-02",
+      "compositing_period": [
+        "2026-02-01",
+        "2026-02-28"
+      ],
+      "dates_used_in_composite": [
+        "2026-02-07",
+        "2026-02-12",
+        "2026-02-17",
+        "2026-02-27"
+      ],
+      "source_status": "available",
+      "whole_scene_valid_pixel_fraction": 0.7581,
+      "files": {
+        "rgb": "sequences/lakes/rgb/2026-02.png",
+        "mono": "sequences/lakes/mono/2026-02.png",
+        "water": "sequences/lakes/water/2026-02.png"
+      },
+      "crop_valid_pixel_fraction": 0.5593,
+      "classified_open_water_fraction_of_valid": 0.268,
+      "classification_note": "NDWI > 0 on monthly median reflectance; observed open water only. Missing pixels are hatched, never classified as land or water."
+    },
+    {
+      "month": "2026-03",
+      "compositing_period": [
+        "2026-03-01",
+        "2026-03-31"
+      ],
+      "dates_used_in_composite": [
+        "2026-03-09",
+        "2026-03-11",
+        "2026-03-14",
+        "2026-03-21",
+        "2026-03-24",
+        "2026-03-29"
+      ],
+      "source_status": "available",
+      "whole_scene_valid_pixel_fraction": 0.9689,
+      "files": {
+        "rgb": "sequences/lakes/rgb/2026-03.png",
+        "mono": "sequences/lakes/mono/2026-03.png",
+        "water": "sequences/lakes/water/2026-03.png"
+      },
+      "crop_valid_pixel_fraction": 0.9917,
+      "classified_open_water_fraction_of_valid": 0.2201,
+      "classification_note": "NDWI > 0 on monthly median reflectance; observed open water only. Missing pixels are hatched, never classified as land or water."
+    },
+    {
+      "month": "2026-04",
+      "compositing_period": [
+        "2026-04-01",
+        "2026-04-30"
+      ],
+      "dates_used_in_composite": [
+        "2026-04-08",
+        "2026-04-10",
+        "2026-04-20",
+        "2026-04-23"
+      ],
+      "source_status": "available",
+      "whole_scene_valid_pixel_fraction": 0.6411,
+      "files": {
+        "rgb": "sequences/lakes/rgb/2026-04.png",
+        "mono": "sequences/lakes/mono/2026-04.png",
+        "water": "sequences/lakes/water/2026-04.png"
+      },
+      "crop_valid_pixel_fraction": 0.5181,
+      "classified_open_water_fraction_of_valid": 0.1439,
+      "classification_note": "NDWI > 0 on monthly median reflectance; observed open water only. Missing pixels are hatched, never classified as land or water."
+    },
+    {
+      "month": "2026-05",
+      "compositing_period": [
+        "2026-05-01",
+        "2026-05-31"
+      ],
+      "dates_used_in_composite": [
+        "2026-05-08",
+        "2026-05-10",
+        "2026-05-18",
+        "2026-05-28"
+      ],
+      "source_status": "available",
+      "whole_scene_valid_pixel_fraction": 0.8517,
+      "files": {
+        "rgb": "sequences/lakes/rgb/2026-05.png",
+        "mono": "sequences/lakes/mono/2026-05.png",
+        "water": "sequences/lakes/water/2026-05.png"
+      },
+      "crop_valid_pixel_fraction": 0.7066,
+      "classified_open_water_fraction_of_valid": 0.2686,
+      "classification_note": "NDWI > 0 on monthly median reflectance; observed open water only. Missing pixels are hatched, never classified as land or water."
+    },
+    {
+      "month": "2026-06",
+      "compositing_period": [
+        "2026-06-01",
+        "2026-06-30"
+      ],
+      "dates_used_in_composite": [
+        "2026-06-02",
+        "2026-06-09",
+        "2026-06-12",
+        "2026-06-17",
+        "2026-06-19",
+        "2026-06-22",
+        "2026-06-27"
+      ],
+      "source_status": "available",
+      "whole_scene_valid_pixel_fraction": 0.9288,
+      "files": {
+        "rgb": "sequences/lakes/rgb/2026-06.png",
+        "mono": "sequences/lakes/mono/2026-06.png",
+        "water": "sequences/lakes/water/2026-06.png"
+      },
+      "crop_valid_pixel_fraction": 0.9973,
+      "classified_open_water_fraction_of_valid": 0.2146,
+      "classification_note": "NDWI > 0 on monthly median reflectance; observed open water only. Missing pixels are hatched, never classified as land or water."
+    },
+    {
+      "month": "2026-07",
+      "compositing_period": [
+        "2026-07-01",
+        "2026-07-31"
+      ],
+      "dates_used_in_composite": [
+        "2026-07-02",
+        "2026-07-07",
+        "2026-07-09",
+        "2026-07-12",
+        "2026-07-17",
+        "2026-07-19",
+        "2026-07-22",
+        "2026-07-27",
+        "2026-07-29"
+      ],
+      "source_status": "available",
+      "whole_scene_valid_pixel_fraction": 0.9997,
+      "files": {
+        "rgb": "sequences/lakes/rgb/2026-07.png",
+        "mono": "sequences/lakes/mono/2026-07.png",
+        "water": "sequences/lakes/water/2026-07.png"
+      },
+      "crop_valid_pixel_fraction": 1.0,
+      "classified_open_water_fraction_of_valid": 0.2031,
+      "classification_note": "NDWI > 0 on monthly median reflectance; observed open water only. Missing pixels are hatched, never classified as land or water."
+    },
+    {
+      "month": "2026-08",
+      "compositing_period": [
+        "2026-08-01",
+        "2026-08-31"
+      ],
+      "dates_used_in_composite": [
+        "2026-08-01",
+        "2026-08-06",
+        "2026-08-08",
+        "2026-08-11",
+        "2026-08-16",
+        "2026-08-18",
+        "2026-08-21",
+        "2026-08-26",
+        "2026-08-28"
+      ],
+      "source_status": "available",
+      "whole_scene_valid_pixel_fraction": 0.9994,
+      "files": {
+        "rgb": "sequences/lakes/rgb/2026-08.png",
+        "mono": "sequences/lakes/mono/2026-08.png",
+        "water": "sequences/lakes/water/2026-08.png"
+      },
+      "crop_valid_pixel_fraction": 1.0,
+      "classified_open_water_fraction_of_valid": 0.172,
+      "classification_note": "NDWI > 0 on monthly median reflectance; observed open water only. Missing pixels are hatched, never classified as land or water."
+    },
+    {
+      "month": "2026-09",
+      "compositing_period": [
+        "2026-09-01",
+        "2026-09-30"
+      ],
+      "dates_used_in_composite": [
+        "2026-09-05",
+        "2026-09-07",
+        "2026-09-10",
+        "2026-09-15",
+        "2026-09-20",
+        "2026-09-25",
+        "2026-09-27",
+        "2026-09-30"
+      ],
+      "source_status": "available",
+      "whole_scene_valid_pixel_fraction": 0.9996,
+      "files": {
+        "rgb": "sequences/lakes/rgb/2026-09.png",
+        "mono": "sequences/lakes/mono/2026-09.png",
+        "water": "sequences/lakes/water/2026-09.png"
+      },
+      "crop_valid_pixel_fraction": 1.0,
+      "classified_open_water_fraction_of_valid": 0.1612,
+      "classification_note": "NDWI > 0 on monthly median reflectance; observed open water only. Missing pixels are hatched, never classified as land or water."
+    },
+    {
+      "month": "2026-10",
+      "compositing_period": [
+        "2026-10-01",
+        "2026-10-31"
+      ],
+      "dates_used_in_composite": [
+        "2026-10-05",
+        "2026-10-07",
+        "2026-10-15",
+        "2026-10-20",
+        "2026-10-25",
+        "2026-10-30"
+      ],
+      "source_status": "available",
+      "whole_scene_valid_pixel_fraction": 0.9574,
+      "files": {
+        "rgb": "sequences/lakes/rgb/2026-10.png",
+        "mono": "sequences/lakes/mono/2026-10.png",
+        "water": "sequences/lakes/water/2026-10.png"
+      },
+      "crop_valid_pixel_fraction": 0.9835,
+      "classified_open_water_fraction_of_valid": 0.1536,
+      "classification_note": "NDWI > 0 on monthly median reflectance; observed open water only. Missing pixels are hatched, never classified as land or water."
+    }
+  ]
+}

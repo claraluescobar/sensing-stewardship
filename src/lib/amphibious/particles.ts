@@ -1,6 +1,7 @@
 import * as T from "three";
 import { MeshSurfaceSampler } from "three/addons/math/MeshSurfaceSampler.js";
 import type { SceneObject } from "@/config/amphibious/scene";
+import { patchPerimeterFade } from "./boundary";
 
 export function cloud(geometry: T.BufferGeometry, settings: SceneObject["particles"]) {
   const material = new T.ShaderMaterial({
@@ -53,6 +54,7 @@ export function cloud(geometry: T.BufferGeometry, settings: SceneObject["particl
         #include <colorspace_fragment>
       }`,
   });
+  patchPerimeterFade(material);
   return new T.Points(geometry, material);
 }
 

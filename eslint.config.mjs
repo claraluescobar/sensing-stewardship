@@ -13,6 +13,12 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "public/cesium/**",
+    "node_modules.icloud-backup/**",
+    "assets/**",
+    "documents/**",
+    "scripts/satellite/.venv/**",
+    "scripts/satellite/.cache/**",
+    "scripts/satellite/__pycache__/**",
   ]),
 ]);
 

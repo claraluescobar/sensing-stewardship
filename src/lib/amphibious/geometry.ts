@@ -871,12 +871,15 @@ export function buildFishPlaceholder(variant: FishPlaceholderVariant, detail: Fi
   };
 }
 
-export function buildFruitGeometry() {  const geometry = new T.SphereGeometry(0.22, 20, 14);
+export function buildFruitGeometry() {
+  // Camu-camu: a globose, slightly irregular berry, ~2–3 cm across.
+  // Falling specimens use the established enlarged illustrative scale.
+  const geometry = new T.SphereGeometry(0.13, 20, 14);
   const position = geometry.getAttribute("position") as T.BufferAttribute;
   for (let i = 0; i < position.count; i++) {
     const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
-    const wobble = 1 + 0.06 * Math.sin(x * 14 + y * 11) + 0.04 * Math.sin(z * 17);
-    position.setXYZ(i, x * wobble, y * wobble * 1.04, z * wobble * 0.96);
+    const wobble = 1 + 0.016 * Math.sin(x * 32 + y * 24) + 0.012 * Math.sin(z * 29);
+    position.setXYZ(i, x * wobble, y * wobble * 0.96, z * wobble);
   }
   geometry.computeVertexNormals();
   return geometry;
@@ -888,23 +891,90 @@ export function buildSeedGeometry() {
   return geometry;
 }
 
-function groundHeight(x: number, z: number) {
-  const heroMound = 0.5 * Math.exp(-(x * x + z * z) / 18);
-  const westMound = 0.26 * Math.exp(-((x + 7) ** 2 + (z + 4) ** 2) / 10);
-  const eastMound = 0.24 * Math.exp(-((x - 6) ** 2 + (z + 5) ** 2) / 11);
-  const undulation = 0.06 * Math.sin(x * 0.22 + z * 0.13) + 0.035 * Math.sin(x * 0.41 - z * 0.33);
-  return -1.02 + heroMound + westMound + eastMound + undulation;
+const smoothstep = (value: number, min: number, max: number) => {
+  const t = Math.max(0, Math.min(1, (value - min) / (max - min)));
+  return t * t * (3 - 2 * t);
+};
+
+/** Curved shoreline of the alluvial bank in scene coordinates. */
+export function riverbankShoreZ(x: number) {
+  return 4.35 + 0.72 * Math.sin(x * 0.17 + 0.6) + 0.28 * Math.sin(x * 0.43 - 1.1)
+    + 0.1 * Math.sin(x * 0.9 + 0.4);
 }
 
-export function buildGroundGeometry() {
-  const geometry = new T.PlaneGeometry(116, 116, 64, 64);
+function groundHeight(x: number, z: number) {
+  const undulation = 0.05 * Math.sin(x * 0.22 + z * 0.13) + 0.03 * Math.sin(x * 0.41 - z * 0.33);
+  // A low floodplain terrace gives way to an eroded bank and riverbed.
+  // The profile is continuous, so there are no horizontal sediment slabs.
+  const terrace = -0.18 + undulation * 0.55 + 0.035 * Math.sin(z * 0.27 - x * 0.17);
+  const channel = -1.38 + 0.075 * Math.sin(x * 0.55 + z * 0.4)
+    + 0.05 * Math.cos(x * 1.15 - z * 0.75) + 0.035 * Math.sin(x * 2.1 + z * 1.7);
+  const d = z - riverbankShoreZ(x);
+  const bank = smoothstep(d, -1.25, 2.1);
+  let height = terrace * (1 - bank) + channel * bank;
+  // Eroded flutes, sediment shelves and small undercut notches along the face.
+  const face = 4 * bank * (1 - bank);
+  height += face * (
+    0.085 * Math.sin(x * 2.4 + z * 1.2)
+    + 0.05 * Math.sin(x * 5.1 - z * 2.4 + 1.1)
+    + 0.03 * Math.sin(x * 9.3 + z * 4.7)
+    + 0.02 * Math.sin(x * 15 - z * 8)
+  );
+  const cut = Math.exp(-((d - 0.35) ** 2) / 0.2);
+  height -= cut * 0.11 * (0.55 + 0.45 * Math.sin(x * 1.9 + 0.7));
+  // Subtle root mounds on the terrace around the principal trees.
+  const mounds = 0.2 * Math.exp(-((x + 0.4) ** 2 + (z + 0.3) ** 2) / 7.5)
+    + 0.16 * Math.exp(-((x - 8.5) ** 2 + (z + 10.5) ** 2) / 8)
+    + 0.16 * Math.exp(-((x + 7) ** 2 + (z + 4) ** 2) / 7)
+    + 0.16 * Math.exp(-((x - 6) ** 2 + (z + 5) ** 2) / 8);
+  height += mounds * (1 - bank) * 0.85;
+  height += bank * (0.035 * Math.sin(x * 2.9 + z * 1.3) + 0.022 * Math.sin(x * 5.7 - z * 3.1));
+
+  // Lightweight 3D terrain relief: irregular depressions, sediment ridges along
+  // the eroded bank, and subtle root-flare ripples around the mature trees.
+  const micro = 0.04 * Math.sin(x * 1.21 + z * 0.73 + 0.4) * Math.cos(x * 0.51 - z * 1.17 + 1.2)
+    + 0.025 * Math.sin(x * 2.07 - z * 1.63 + 0.8)
+    + 0.014 * Math.sin(x * 3.05 + z * 2.41);
+  height += micro * (0.55 + 0.45 * (1 - bank));
+  const hollow = (cx: number, cz: number, depth: number, spread: number) => {
+    const dx = x - cx, dz = z - cz;
+    return depth * Math.exp(-(dx * dx + dz * dz) / spread);
+  };
+  height -= hollow(-3.6, -2.4, 0.09, 5.5);
+  height -= hollow(4.7, -7.1, 0.085, 5.0);
+  height -= hollow(-1.4, 3.4, 0.055, 4.2);
+  height -= hollow(7.9, 0.9, 0.07, 4.0);
+  height -= hollow(-7.8, 1.2, 0.06, 4.4);
+  const ridgeCenter = 0.92 + 0.24 * Math.sin(x * 0.82 + 0.5) + 0.12 * Math.sin(x * 1.9);
+  const ridgeA = Math.exp(-((d - ridgeCenter) ** 2) / 0.085);
+  const ridgeB = Math.exp(-((d - ridgeCenter - 0.62 - 0.14 * Math.sin(x * 1.37)) ** 2) / 0.06);
+  const ridgeMask = 0.5 + 0.5 * Math.sin(x * 1.13 + 2.1);
+  height += (ridgeA * 0.075 + ridgeB * 0.045) * (0.35 + 0.65 * ridgeMask);
+  const rootRipples = (cx: number, cz: number, spread: number, amplitude: number) => {
+    const dx = x - cx, dz = z - cz;
+    const r = Math.hypot(dx, dz);
+    const angle = Math.atan2(dz, dx);
+    return amplitude * Math.exp(-(r * r) / spread)
+      * (0.58 + 0.42 * Math.sin(r * 7.4 + angle * 2.0));
+  };
+  height += rootRipples(0, 0, 7.5, 0.105);
+  height += rootRipples(8.5, -10.5, 9.0, 0.115);
+  height += rootRipples(-7, -4, 5.5, 0.06);
+  height += rootRipples(6, -5, 5.5, 0.06);
+  return height;
+}
+
+export function buildGroundGeometry(mobile = false) {
+  const size = 116;
+  const segments = mobile ? 104 : 176;
+  const geometry = new T.PlaneGeometry(size, size, segments, segments);
   geometry.rotateX(-Math.PI / 2);
   const position = geometry.getAttribute("position") as T.BufferAttribute;
   const uv = geometry.getAttribute("uv") as T.BufferAttribute;
   for (let i = 0; i < position.count; i++) {
     const x = position.getX(i), z = position.getZ(i);
     position.setY(i, groundHeight(x, z));
-    uv.setXY(i, uv.getX(i) * 13, uv.getY(i) * 13);
+    uv.setXY(i, x * 0.13, z * 0.13);
   }
   geometry.computeVertexNormals();
   return geometry;

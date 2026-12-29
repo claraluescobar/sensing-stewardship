@@ -70,9 +70,9 @@ function makeBarkTextures() {
       const heightValue = clamp(0.12 + Math.pow(ridge, 1.7) * 0.62 + fine * 0.24 - crack * 0.18);
       const moss = smooth(0.56, 0.78, fbm(u, v, 5, 3, 7));
       const lichen = smooth(0.8, 0.94, fbm(u * 2, v * 2, 16, 2, 61));
-      let red = 34 + heightValue * 58 + moss * 4 + lichen * 22;
-      let green = 38 + heightValue * 60 + moss * 16 + lichen * 22;
-      let blue = 35 + heightValue * 52 + moss * 3 + lichen * 17;
+      let red = 38 + heightValue * 58 + moss * 8 + lichen * 22;
+      let green = 37 + heightValue * 56 + moss * 7 + lichen * 22;
+      let blue = 34 + heightValue * 52 + moss * 5 + lichen * 20;
       const wet = smooth(0.45, 0.95, v);
       red *= 1 - wet * 0.2;
       green *= 1 - wet * 0.18;
@@ -208,9 +208,9 @@ function makeMudTextures() {
       const mottle = fbm(u, v, 5, 4, 19);
       const litter = smooth(0.68, 0.82, fbm(u * 2, v * 2, 22, 2, 37));
       const i = (y * size + x) * 4;
-      a.data[i] = clamp(26 + mottle * 34 + litter * 34);
-      a.data[i + 1] = clamp(28 + mottle * 36 + litter * 30);
-      a.data[i + 2] = clamp(22 + mottle * 24 + litter * 14);
+      a.data[i] = clamp(38 + mottle * 38 + litter * 30, 0, 255);
+      a.data[i + 1] = clamp(36 + mottle * 36 + litter * 27, 0, 255);
+      a.data[i + 2] = clamp(32 + mottle * 33 + litter * 23, 0, 255);
       a.data[i + 3] = 255;
       const bumpValue = clamp(mottle * 0.7 + litter * 0.3) * 255;
       b.data[i] = b.data[i + 1] = b.data[i + 2] = bumpValue;

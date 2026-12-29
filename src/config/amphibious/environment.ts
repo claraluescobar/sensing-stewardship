@@ -50,6 +50,6 @@ export const defaultEnvironment: EnvironmentConfig = {
     fish: { roughness: 0.4, metalness: 0.6, reflectivity: 0.68, clearcoat: 0.32, clearcoatRoughness: 0.36 },
     fruit: { roughness: 0.5, metalness: 0.05, reflectivity: 0.4, clearcoat: 0.3, clearcoatRoughness: 0.35 },
     seed: { roughness: 0.58, metalness: 0.04, reflectivity: 0.35, clearcoat: 0.2, clearcoatRoughness: 0.4 },
-    ground: { roughness: 0.52, metalness: 0.12, reflectivity: 0.55, clearcoat: 0.4, clearcoatRoughness: 0.35 },
+    ground: { roughness: 0.82, metalness: 0.04, reflectivity: 0.3, clearcoat: 0.06, clearcoatRoughness: 0.72 },
   },
 };

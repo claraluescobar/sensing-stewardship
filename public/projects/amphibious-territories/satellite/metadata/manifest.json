@@ -1,0 +1,1822 @@
+{
+  "schema": "sensing-stewardship.satellite.manifest.v1",
+  "generated_at_utc": "2026-12-27T00:41:31.476741Z",
+  "scope": {
+    "mode": "full",
+    "months_processed": [
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10"
+    ],
+    "preview": false,
+    "note": "Full-period processing run."
+  },
+  "pipeline": {
+    "script": "scripts/satellite/process_s2.py",
+    "requirements": "scripts/satellite/requirements.txt",
+    "installation": "scripts/satellite/README.md",
+    "grid_width_px": 1000,
+    "min_dates_for_composite": 3,
+    "cache": "Local processing cache; not published with the imagery."
+  },
+  "study_area": {
+    "name": "Yahuarcaca lagoon system · Leticia · Amazon River",
+    "center_lat_lon": [
+      -4.1878,
+      -69.9711
+    ],
+    "bbox_wgs84": {
+      "west": -70.11,
+      "south": -4.31,
+      "east": -69.84,
+      "north": -4.06
+    },
+    "grid": {
+      "crs": "EPSG:32719",
+      "width_px": 1000,
+      "height_px": 922,
+      "width_km": 30.003,
+      "height_km": 27.675,
+      "resolution_m": [
+        30.0,
+        30.02
+      ],
+      "bounds_utm": {
+        "left": 376785.01,
+        "bottom": 9523516.81,
+        "right": 406788.28,
+        "top": 9551192.08
+      },
+      "affine_transform": [
+        30.003269,
+        0.0,
+        376785.01,
+        0.0,
+        -30.016564,
+        9551192.08
+      ]
+    }
+  },
+  "data_source": {
+    "api": "https://earth-search.aws.element84.com/v1",
+    "collection": "sentinel-2-c1-l2a",
+    "access": "public STAC API; Cloud-Optimized GeoTIFF window reads via /vsicurl; no authentication",
+    "product": "Sentinel-2 Collection 1 Level-2A surface reflectance",
+    "observation_period": {
+      "start": "2025-11-01",
+      "end": "2026-10-31"
+    },
+    "bands": {
+      "red": "sentinel-2-l2a:red",
+      "green": "sentinel-2-l2a:green",
+      "blue": "sentinel-2-l2a:blue",
+      "nir": "sentinel-2-l2a:nir"
+    },
+    "scl_asset": "scl (Scene Classification Layer, 20 m native)",
+    "scale": 0.0001,
+    "offset": -0.1
+  },
+  "masking": {
+    "mask_source": "Sentinel-2 SCL scene classification layer",
+    "valid_classes": [
+      2,
+      4,
+      5,
+      6,
+      7
+    ],
+    "valid_class_names": [
+      "dark area / topographic shadow (2)",
+      "vegetation (4)",
+      "bare soil (5)",
+      "water (6)",
+      "unclassified (7)"
+    ],
+    "excluded_classes": {
+      "nodata_saturated": [
+        0,
+        1
+      ],
+      "cloud_shadow": [
+        3
+      ],
+      "cloud_medium_high_cirrus": [
+        8,
+        9,
+        10
+      ],
+      "snow_ice": [
+        11
+      ]
+    },
+    "tile_overlap_rule": "Same-date MGRS tiles are merged only where a pixel is invalid in the preferred tile; MGRS 19MCR is preferred because it fully covers the grid, with 19MDR used only for masked pixels in the eastern overlap."
+  },
+  "processing": {
+    "monthly_composite": "Per-pixel median of valid surface reflectance observations across usable acquisition dates in each month, on an identical fixed UTM grid.",
+    "missing_data_policy": "Pixels with zero valid observations are marked missing (hatched in previews). No synthetic imagery, temporal interpolation or gap filling is applied. Months with fewer than min_dates usable dates are not rendered.",
+    "reflectance_formula": "reflectance = DN * 0.0001 - 0.1",
+    "min_scene_clear_fraction_for_band_fetch": 0.0005,
+    "grading": {
+      "rgb": {
+        "gain": 2.8,
+        "gamma": 2.2,
+        "fixed_across_frames": true
+      },
+      "mono": {
+        "luminance_weights": [
+          0.2126,
+          0.7152,
+          0.0722
+        ],
+        "gain": 2.9,
+        "gamma": 2.2,
+        "shadow_lift": 0.07,
+        "range": 0.86,
+        "tint": [
+          0.965,
+          0.975,
+          0.985
+        ],
+        "fixed_across_frames": true
+      }
+    },
+    "open_water": {
+      "index": "NDWI = (green - NIR) / (green + NIR)",
+      "threshold": 0.0,
+      "biomass_bands": [
+        "green (B03)",
+        "nir (B08)"
+      ],
+      "palette": {
+        "water": [
+          42,
+          104,
+          118
+        ],
+        "land": [
+          188,
+          184,
+          170
+        ],
+        "missing_base": [
+          48,
+          54,
+          58
+        ],
+        "missing_hatch": [
+          92,
+          100,
+          104
+        ]
+      },
+      "interpretation": "Optically detected open water only; cloud and cloud-shadow masking covers part of the surface. Not a measure of complete forest inundation or water depth."
+    }
+  },
+  "timeline": {
+    "period_start": "2025-11-01",
+    "period_end": "2026-10-31",
+    "total_days": 365,
+    "mapping_note": "Each frame records t_start, t_end, t_midpoint and a proposed season_phase aligned to the existing 0-1 seasonal timeline for later integration review. Satellite frames are monthly composites dated by their actual observations, not frames synthesised from the simulation.",
+    "frames": [
+      {
+        "month": "2025-11",
+        "month_index": 0,
+        "t_start": 0.0,
+        "t_end": 0.0822,
+        "t_midpoint": 0.0384,
+        "season_phase": "Rising waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      {
+        "month": "2025-12",
+        "month_index": 1,
+        "t_start": 0.0822,
+        "t_end": 0.1671,
+        "t_midpoint": 0.1205,
+        "season_phase": "Rising waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      {
+        "month": "2026-01",
+        "month_index": 2,
+        "t_start": 0.1671,
+        "t_end": 0.2521,
+        "t_midpoint": 0.2055,
+        "season_phase": "Rising waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      {
+        "month": "2026-02",
+        "month_index": 3,
+        "t_start": 0.2521,
+        "t_end": 0.3288,
+        "t_midpoint": 0.2904,
+        "season_phase": "High waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      {
+        "month": "2026-03",
+        "month_index": 4,
+        "t_start": 0.3288,
+        "t_end": 0.4137,
+        "t_midpoint": 0.3671,
+        "season_phase": "High waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      {
+        "month": "2026-04",
+        "month_index": 5,
+        "t_start": 0.4137,
+        "t_end": 0.4959,
+        "t_midpoint": 0.4521,
+        "season_phase": "High waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      {
+        "month": "2026-05",
+        "month_index": 6,
+        "t_start": 0.4959,
+        "t_end": 0.5808,
+        "t_midpoint": 0.5342,
+        "season_phase": "Falling waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      {
+        "month": "2026-06",
+        "month_index": 7,
+        "t_start": 0.5808,
+        "t_end": 0.663,
+        "t_midpoint": 0.6192,
+        "season_phase": "Falling waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      {
+        "month": "2026-07",
+        "month_index": 8,
+        "t_start": 0.663,
+        "t_end": 0.7479,
+        "t_midpoint": 0.7014,
+        "season_phase": "Falling waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      {
+        "month": "2026-08",
+        "month_index": 9,
+        "t_start": 0.7479,
+        "t_end": 0.8329,
+        "t_midpoint": 0.7863,
+        "season_phase": "Low waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      {
+        "month": "2026-09",
+        "month_index": 10,
+        "t_start": 0.8329,
+        "t_end": 0.9151,
+        "t_midpoint": 0.8712,
+        "season_phase": "Low waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      {
+        "month": "2026-10",
+        "month_index": 11,
+        "t_start": 0.9151,
+        "t_end": 1.0,
+        "t_midpoint": 0.9534,
+        "season_phase": "Low waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      }
+    ]
+  },
+  "frames": [
+    {
+      "month": "2025-11",
+      "label": "November 2025",
+      "status": "available",
+      "files": {
+        "rgb": "sequences/rgb/2025-11.png",
+        "mono": "sequences/mono/2025-11.png",
+        "water": "sequences/water/2025-11.png"
+      },
+      "acquisition_dates_assessed": [
+        "2025-11-01",
+        "2025-11-04",
+        "2025-11-09",
+        "2025-11-11",
+        "2025-11-14",
+        "2025-11-19",
+        "2025-11-21",
+        "2025-11-24",
+        "2025-11-29"
+      ],
+      "dates_used_in_composite": [
+        "2025-11-01",
+        "2025-11-09",
+        "2025-11-21",
+        "2025-11-29"
+      ],
+      "items_assessed": 20,
+      "date_clear_fraction": {
+        "2025-11-01": 0.5492,
+        "2025-11-09": 0.001,
+        "2025-11-21": 0.5614,
+        "2025-11-29": 0.3473
+      },
+      "timeline": {
+        "month": "2025-11",
+        "month_index": 0,
+        "t_start": 0.0,
+        "t_end": 0.0822,
+        "t_midpoint": 0.0384,
+        "season_phase": "Rising waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      "errors": [],
+      "valid_pixel_fraction": 0.8453,
+      "missing_pixel_fraction": 0.1547,
+      "low_confidence_pixel_fraction": 0.3549,
+      "observed_pixels_by_date_count": {
+        "0": 142631,
+        "1": 327221,
+        "2": 338506,
+        "3": 113641,
+        "4": 1
+      },
+      "processing_note": "Per-pixel median of 4 cloud/shadow-masked daily observation set(s) from Sentinel-2 L2A Collection 1. Pixels with zero clear observations are marked missing (hatched), never interpolated.",
+      "shape": [
+        922,
+        1000
+      ]
+    },
+    {
+      "month": "2025-12",
+      "label": "December 2025",
+      "status": "available",
+      "files": {
+        "rgb": "sequences/rgb/2025-12.png",
+        "mono": "sequences/mono/2025-12.png",
+        "water": "sequences/water/2025-12.png"
+      },
+      "acquisition_dates_assessed": [
+        "2025-12-01",
+        "2025-12-04",
+        "2025-12-09",
+        "2025-12-11",
+        "2025-12-14",
+        "2025-12-19",
+        "2025-12-21",
+        "2025-12-24",
+        "2025-12-29",
+        "2025-12-31"
+      ],
+      "dates_used_in_composite": [
+        "2025-12-01",
+        "2025-12-04",
+        "2025-12-09",
+        "2025-12-11",
+        "2025-12-19",
+        "2025-12-21",
+        "2025-12-24",
+        "2025-12-29",
+        "2025-12-31"
+      ],
+      "items_assessed": 20,
+      "date_clear_fraction": {
+        "2025-12-01": 0.5704,
+        "2025-12-04": 0.3327,
+        "2025-12-09": 0.7269,
+        "2025-12-11": 0.5101,
+        "2025-12-19": 0.119,
+        "2025-12-21": 0.3656,
+        "2025-12-24": 0.8083,
+        "2025-12-29": 0.2908,
+        "2025-12-31": 0.2956
+      },
+      "timeline": {
+        "month": "2025-12",
+        "month_index": 1,
+        "t_start": 0.0822,
+        "t_end": 0.1671,
+        "t_midpoint": 0.1205,
+        "season_phase": "Rising waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      "errors": [],
+      "valid_pixel_fraction": 0.9978,
+      "missing_pixel_fraction": 0.0022,
+      "low_confidence_pixel_fraction": 0.0268,
+      "observed_pixels_by_date_count": {
+        "0": 2025,
+        "1": 24705,
+        "2": 101013,
+        "3": 208134,
+        "4": 256315,
+        "5": 193051,
+        "6": 98626,
+        "7": 32648,
+        "8": 5483
+      },
+      "processing_note": "Per-pixel median of 9 cloud/shadow-masked daily observation set(s) from Sentinel-2 L2A Collection 1. Pixels with zero clear observations are marked missing (hatched), never interpolated.",
+      "shape": [
+        922,
+        1000
+      ]
+    },
+    {
+      "month": "2026-01",
+      "label": "January 2026",
+      "status": "available",
+      "files": {
+        "rgb": "sequences/rgb/2026-01.png",
+        "mono": "sequences/mono/2026-01.png",
+        "water": "sequences/water/2026-01.png"
+      },
+      "acquisition_dates_assessed": [
+        "2026-01-03",
+        "2026-01-08",
+        "2026-01-10",
+        "2026-01-13",
+        "2026-01-18",
+        "2026-01-23",
+        "2026-01-28"
+      ],
+      "dates_used_in_composite": [
+        "2026-01-03",
+        "2026-01-13",
+        "2026-01-18",
+        "2026-01-28"
+      ],
+      "items_assessed": 14,
+      "date_clear_fraction": {
+        "2026-01-03": 0.0452,
+        "2026-01-13": 0.0417,
+        "2026-01-18": 0.2874,
+        "2026-01-28": 0.0132
+      },
+      "timeline": {
+        "month": "2026-01",
+        "month_index": 2,
+        "t_start": 0.1671,
+        "t_end": 0.2521,
+        "t_midpoint": 0.2055,
+        "season_phase": "Rising waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      "errors": [],
+      "valid_pixel_fraction": 0.3567,
+      "missing_pixel_fraction": 0.6433,
+      "low_confidence_pixel_fraction": 0.3263,
+      "observed_pixels_by_date_count": {
+        "0": 593110,
+        "1": 300867,
+        "2": 27628,
+        "3": 395
+      },
+      "processing_note": "Per-pixel median of 4 cloud/shadow-masked daily observation set(s) from Sentinel-2 L2A Collection 1. Pixels with zero clear observations are marked missing (hatched), never interpolated.",
+      "shape": [
+        922,
+        1000
+      ]
+    },
+    {
+      "month": "2026-02",
+      "label": "February 2026",
+      "status": "available",
+      "files": {
+        "rgb": "sequences/rgb/2026-02.png",
+        "mono": "sequences/mono/2026-02.png",
+        "water": "sequences/water/2026-02.png"
+      },
+      "acquisition_dates_assessed": [
+        "2026-02-07",
+        "2026-02-12",
+        "2026-02-17",
+        "2026-02-22",
+        "2026-02-27"
+      ],
+      "dates_used_in_composite": [
+        "2026-02-07",
+        "2026-02-12",
+        "2026-02-17",
+        "2026-02-27"
+      ],
+      "items_assessed": 10,
+      "date_clear_fraction": {
+        "2026-02-07": 0.3493,
+        "2026-02-12": 0.5944,
+        "2026-02-17": 0.0371,
+        "2026-02-27": 0.0752
+      },
+      "timeline": {
+        "month": "2026-02",
+        "month_index": 3,
+        "t_start": 0.2521,
+        "t_end": 0.3288,
+        "t_midpoint": 0.2904,
+        "season_phase": "High waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      "errors": [],
+      "valid_pixel_fraction": 0.7581,
+      "missing_pixel_fraction": 0.2419,
+      "low_confidence_pixel_fraction": 0.4833,
+      "observed_pixels_by_date_count": {
+        "0": 223075,
+        "1": 445571,
+        "2": 232374,
+        "3": 20674,
+        "4": 306
+      },
+      "processing_note": "Per-pixel median of 4 cloud/shadow-masked daily observation set(s) from Sentinel-2 L2A Collection 1. Pixels with zero clear observations are marked missing (hatched), never interpolated.",
+      "shape": [
+        922,
+        1000
+      ]
+    },
+    {
+      "month": "2026-03",
+      "label": "March 2026",
+      "status": "available",
+      "files": {
+        "rgb": "sequences/rgb/2026-03.png",
+        "mono": "sequences/mono/2026-03.png",
+        "water": "sequences/water/2026-03.png"
+      },
+      "acquisition_dates_assessed": [
+        "2026-03-09",
+        "2026-03-11",
+        "2026-03-14",
+        "2026-03-19",
+        "2026-03-21",
+        "2026-03-24",
+        "2026-03-29",
+        "2026-03-31"
+      ],
+      "dates_used_in_composite": [
+        "2026-03-09",
+        "2026-03-11",
+        "2026-03-14",
+        "2026-03-21",
+        "2026-03-24",
+        "2026-03-29"
+      ],
+      "items_assessed": 16,
+      "date_clear_fraction": {
+        "2026-03-09": 0.0047,
+        "2026-03-11": 0.0034,
+        "2026-03-14": 0.6366,
+        "2026-03-21": 0.8983,
+        "2026-03-24": 0.3704,
+        "2026-03-29": 0.088
+      },
+      "timeline": {
+        "month": "2026-03",
+        "month_index": 4,
+        "t_start": 0.3288,
+        "t_end": 0.4137,
+        "t_midpoint": 0.3671,
+        "season_phase": "High waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      "errors": [],
+      "valid_pixel_fraction": 0.9689,
+      "missing_pixel_fraction": 0.0311,
+      "low_confidence_pixel_fraction": 0.2022,
+      "observed_pixels_by_date_count": {
+        "0": 28683,
+        "1": 186401,
+        "2": 476156,
+        "3": 216531,
+        "4": 14222,
+        "5": 7
+      },
+      "processing_note": "Per-pixel median of 6 cloud/shadow-masked daily observation set(s) from Sentinel-2 L2A Collection 1. Pixels with zero clear observations are marked missing (hatched), never interpolated.",
+      "shape": [
+        922,
+        1000
+      ]
+    },
+    {
+      "month": "2026-04",
+      "label": "April 2026",
+      "status": "available",
+      "files": {
+        "rgb": "sequences/rgb/2026-04.png",
+        "mono": "sequences/mono/2026-04.png",
+        "water": "sequences/water/2026-04.png"
+      },
+      "acquisition_dates_assessed": [
+        "2026-04-03",
+        "2026-04-08",
+        "2026-04-10",
+        "2026-04-18",
+        "2026-04-20",
+        "2026-04-23",
+        "2026-04-28",
+        "2026-04-30"
+      ],
+      "dates_used_in_composite": [
+        "2026-04-08",
+        "2026-04-10",
+        "2026-04-20",
+        "2026-04-23"
+      ],
+      "items_assessed": 16,
+      "date_clear_fraction": {
+        "2026-04-08": 0.4613,
+        "2026-04-10": 0.3162,
+        "2026-04-20": 0.0042,
+        "2026-04-23": 0.034
+      },
+      "timeline": {
+        "month": "2026-04",
+        "month_index": 5,
+        "t_start": 0.4137,
+        "t_end": 0.4959,
+        "t_midpoint": 0.4521,
+        "season_phase": "High waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      "errors": [],
+      "valid_pixel_fraction": 0.6411,
+      "missing_pixel_fraction": 0.3589,
+      "low_confidence_pixel_fraction": 0.4682,
+      "observed_pixels_by_date_count": {
+        "0": 330864,
+        "1": 431651,
+        "2": 157952,
+        "3": 1533
+      },
+      "processing_note": "Per-pixel median of 4 cloud/shadow-masked daily observation set(s) from Sentinel-2 L2A Collection 1. Pixels with zero clear observations are marked missing (hatched), never interpolated.",
+      "shape": [
+        922,
+        1000
+      ]
+    },
+    {
+      "month": "2026-05",
+      "label": "May 2026",
+      "status": "available",
+      "files": {
+        "rgb": "sequences/rgb/2026-05.png",
+        "mono": "sequences/mono/2026-05.png",
+        "water": "sequences/water/2026-05.png"
+      },
+      "acquisition_dates_assessed": [
+        "2026-05-03",
+        "2026-05-08",
+        "2026-05-10",
+        "2026-05-13",
+        "2026-05-18",
+        "2026-05-20",
+        "2026-05-23",
+        "2026-05-28",
+        "2026-05-30"
+      ],
+      "dates_used_in_composite": [
+        "2026-05-08",
+        "2026-05-10",
+        "2026-05-18",
+        "2026-05-28"
+      ],
+      "items_assessed": 18,
+      "date_clear_fraction": {
+        "2026-05-08": 0.7383,
+        "2026-05-10": 0.3349,
+        "2026-05-18": 0.0123,
+        "2026-05-28": 0.1194
+      },
+      "timeline": {
+        "month": "2026-05",
+        "month_index": 6,
+        "t_start": 0.4959,
+        "t_end": 0.5808,
+        "t_midpoint": 0.5342,
+        "season_phase": "Falling waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      "errors": [],
+      "valid_pixel_fraction": 0.8517,
+      "missing_pixel_fraction": 0.1483,
+      "low_confidence_pixel_fraction": 0.5418,
+      "observed_pixels_by_date_count": {
+        "0": 136699,
+        "1": 499568,
+        "2": 246087,
+        "3": 39338,
+        "4": 308
+      },
+      "processing_note": "Per-pixel median of 4 cloud/shadow-masked daily observation set(s) from Sentinel-2 L2A Collection 1. Pixels with zero clear observations are marked missing (hatched), never interpolated.",
+      "shape": [
+        922,
+        1000
+      ]
+    },
+    {
+      "month": "2026-06",
+      "label": "June 2026",
+      "status": "available",
+      "files": {
+        "rgb": "sequences/rgb/2026-06.png",
+        "mono": "sequences/mono/2026-06.png",
+        "water": "sequences/water/2026-06.png"
+      },
+      "acquisition_dates_assessed": [
+        "2026-06-02",
+        "2026-06-07",
+        "2026-06-09",
+        "2026-06-12",
+        "2026-06-17",
+        "2026-06-19",
+        "2026-06-22",
+        "2026-06-27",
+        "2026-06-29"
+      ],
+      "dates_used_in_composite": [
+        "2026-06-02",
+        "2026-06-09",
+        "2026-06-12",
+        "2026-06-17",
+        "2026-06-19",
+        "2026-06-22",
+        "2026-06-27"
+      ],
+      "items_assessed": 18,
+      "date_clear_fraction": {
+        "2026-06-02": 0.0005,
+        "2026-06-09": 0.3807,
+        "2026-06-12": 0.0068,
+        "2026-06-17": 0.2033,
+        "2026-06-19": 0.4967,
+        "2026-06-22": 0.7844,
+        "2026-06-27": 0.2762
+      },
+      "timeline": {
+        "month": "2026-06",
+        "month_index": 7,
+        "t_start": 0.5808,
+        "t_end": 0.663,
+        "t_midpoint": 0.6192,
+        "season_phase": "Falling waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      "errors": [],
+      "valid_pixel_fraction": 0.9288,
+      "missing_pixel_fraction": 0.0712,
+      "low_confidence_pixel_fraction": 0.2282,
+      "observed_pixels_by_date_count": {
+        "0": 65639,
+        "1": 210381,
+        "2": 306121,
+        "3": 225311,
+        "4": 90479,
+        "5": 24053,
+        "6": 16
+      },
+      "processing_note": "Per-pixel median of 7 cloud/shadow-masked daily observation set(s) from Sentinel-2 L2A Collection 1. Pixels with zero clear observations are marked missing (hatched), never interpolated.",
+      "shape": [
+        922,
+        1000
+      ]
+    },
+    {
+      "month": "2026-07",
+      "label": "July 2026",
+      "status": "available",
+      "files": {
+        "rgb": "sequences/rgb/2026-07.png",
+        "mono": "sequences/mono/2026-07.png",
+        "water": "sequences/water/2026-07.png"
+      },
+      "acquisition_dates_assessed": [
+        "2026-07-02",
+        "2026-07-07",
+        "2026-07-09",
+        "2026-07-12",
+        "2026-07-17",
+        "2026-07-19",
+        "2026-07-22",
+        "2026-07-27",
+        "2026-07-29"
+      ],
+      "dates_used_in_composite": [
+        "2026-07-02",
+        "2026-07-07",
+        "2026-07-09",
+        "2026-07-12",
+        "2026-07-17",
+        "2026-07-19",
+        "2026-07-22",
+        "2026-07-27",
+        "2026-07-29"
+      ],
+      "items_assessed": 18,
+      "date_clear_fraction": {
+        "2026-07-02": 0.5413,
+        "2026-07-07": 0.733,
+        "2026-07-09": 0.6381,
+        "2026-07-12": 0.1321,
+        "2026-07-17": 0.2558,
+        "2026-07-19": 0.624,
+        "2026-07-22": 0.4807,
+        "2026-07-27": 0.5089,
+        "2026-07-29": 0.7681
+      },
+      "timeline": {
+        "month": "2026-07",
+        "month_index": 8,
+        "t_start": 0.663,
+        "t_end": 0.7479,
+        "t_midpoint": 0.7014,
+        "season_phase": "Falling waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      "errors": [],
+      "valid_pixel_fraction": 0.9997,
+      "missing_pixel_fraction": 0.0003,
+      "low_confidence_pixel_fraction": 0.0096,
+      "observed_pixels_by_date_count": {
+        "0": 285,
+        "1": 8840,
+        "2": 51728,
+        "3": 144377,
+        "4": 222936,
+        "5": 221469,
+        "6": 164621,
+        "7": 79620,
+        "8": 26041,
+        "9": 2083
+      },
+      "processing_note": "Per-pixel median of 9 cloud/shadow-masked daily observation set(s) from Sentinel-2 L2A Collection 1. Pixels with zero clear observations are marked missing (hatched), never interpolated.",
+      "shape": [
+        922,
+        1000
+      ]
+    },
+    {
+      "month": "2026-08",
+      "label": "August 2026",
+      "status": "available",
+      "files": {
+        "rgb": "sequences/rgb/2026-08.png",
+        "mono": "sequences/mono/2026-08.png",
+        "water": "sequences/water/2026-08.png"
+      },
+      "acquisition_dates_assessed": [
+        "2026-08-01",
+        "2026-08-06",
+        "2026-08-08",
+        "2026-08-11",
+        "2026-08-16",
+        "2026-08-18",
+        "2026-08-21",
+        "2026-08-26",
+        "2026-08-28"
+      ],
+      "dates_used_in_composite": [
+        "2026-08-01",
+        "2026-08-06",
+        "2026-08-08",
+        "2026-08-11",
+        "2026-08-16",
+        "2026-08-18",
+        "2026-08-21",
+        "2026-08-26",
+        "2026-08-28"
+      ],
+      "items_assessed": 18,
+      "date_clear_fraction": {
+        "2026-08-01": 0.1693,
+        "2026-08-06": 0.3173,
+        "2026-08-08": 0.7891,
+        "2026-08-11": 0.8232,
+        "2026-08-16": 0.8702,
+        "2026-08-18": 0.6842,
+        "2026-08-21": 0.024,
+        "2026-08-26": 0.107,
+        "2026-08-28": 0.8215
+      },
+      "timeline": {
+        "month": "2026-08",
+        "month_index": 9,
+        "t_start": 0.7479,
+        "t_end": 0.8329,
+        "t_midpoint": 0.7863,
+        "season_phase": "Low waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      "errors": [],
+      "valid_pixel_fraction": 0.9994,
+      "missing_pixel_fraction": 0.0006,
+      "low_confidence_pixel_fraction": 0.0068,
+      "observed_pixels_by_date_count": {
+        "0": 578,
+        "1": 6283,
+        "2": 32108,
+        "3": 116314,
+        "4": 258237,
+        "5": 300250,
+        "6": 166561,
+        "7": 39686,
+        "8": 1982,
+        "9": 1
+      },
+      "processing_note": "Per-pixel median of 9 cloud/shadow-masked daily observation set(s) from Sentinel-2 L2A Collection 1. Pixels with zero clear observations are marked missing (hatched), never interpolated.",
+      "shape": [
+        922,
+        1000
+      ]
+    },
+    {
+      "month": "2026-09",
+      "label": "September 2026",
+      "status": "available",
+      "files": {
+        "rgb": "sequences/rgb/2026-09.png",
+        "mono": "sequences/mono/2026-09.png",
+        "water": "sequences/water/2026-09.png"
+      },
+      "acquisition_dates_assessed": [
+        "2026-09-05",
+        "2026-09-07",
+        "2026-09-10",
+        "2026-09-15",
+        "2026-09-17",
+        "2026-09-20",
+        "2026-09-25",
+        "2026-09-27",
+        "2026-09-30"
+      ],
+      "dates_used_in_composite": [
+        "2026-09-05",
+        "2026-09-07",
+        "2026-09-10",
+        "2026-09-15",
+        "2026-09-20",
+        "2026-09-25",
+        "2026-09-27",
+        "2026-09-30"
+      ],
+      "items_assessed": 18,
+      "date_clear_fraction": {
+        "2026-09-05": 0.8936,
+        "2026-09-07": 0.01,
+        "2026-09-10": 0.2867,
+        "2026-09-15": 0.0273,
+        "2026-09-20": 0.9087,
+        "2026-09-25": 0.778,
+        "2026-09-27": 0.5976,
+        "2026-09-30": 0.7878
+      },
+      "timeline": {
+        "month": "2026-09",
+        "month_index": 10,
+        "t_start": 0.8329,
+        "t_end": 0.9151,
+        "t_midpoint": 0.8712,
+        "season_phase": "Low waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      "errors": [],
+      "valid_pixel_fraction": 0.9996,
+      "missing_pixel_fraction": 0.0004,
+      "low_confidence_pixel_fraction": 0.0049,
+      "observed_pixels_by_date_count": {
+        "0": 356,
+        "1": 4500,
+        "2": 34097,
+        "3": 149660,
+        "4": 334215,
+        "5": 302387,
+        "6": 92863,
+        "7": 3922
+      },
+      "processing_note": "Per-pixel median of 8 cloud/shadow-masked daily observation set(s) from Sentinel-2 L2A Collection 1. Pixels with zero clear observations are marked missing (hatched), never interpolated.",
+      "shape": [
+        922,
+        1000
+      ]
+    },
+    {
+      "month": "2026-10",
+      "label": "October 2026",
+      "status": "available",
+      "files": {
+        "rgb": "sequences/rgb/2026-10.png",
+        "mono": "sequences/mono/2026-10.png",
+        "water": "sequences/water/2026-10.png"
+      },
+      "acquisition_dates_assessed": [
+        "2026-10-05",
+        "2026-10-07",
+        "2026-10-10",
+        "2026-10-15",
+        "2026-10-17",
+        "2026-10-20",
+        "2026-10-25",
+        "2026-10-27",
+        "2026-10-30"
+      ],
+      "dates_used_in_composite": [
+        "2026-10-05",
+        "2026-10-07",
+        "2026-10-15",
+        "2026-10-20",
+        "2026-10-25",
+        "2026-10-30"
+      ],
+      "items_assessed": 18,
+      "date_clear_fraction": {
+        "2026-10-05": 0.591,
+        "2026-10-07": 0.8128,
+        "2026-10-15": 0.1329,
+        "2026-10-20": 0.1802,
+        "2026-10-25": 0.4565,
+        "2026-10-30": 0.0262
+      },
+      "timeline": {
+        "month": "2026-10",
+        "month_index": 11,
+        "t_start": 0.9151,
+        "t_end": 1.0,
+        "t_midpoint": 0.9534,
+        "season_phase": "Low waters",
+        "phase_boundaries_t": [
+          0.0,
+          0.25,
+          0.5,
+          0.75,
+          1.0
+        ],
+        "note": "Proposed mapping to the existing 0-1 seasonal timeline by day of the Nov 2025-Oct 2026 observation year; visual phase alignment awaits approval."
+      },
+      "errors": [],
+      "valid_pixel_fraction": 0.9574,
+      "missing_pixel_fraction": 0.0426,
+      "low_confidence_pixel_fraction": 0.2142,
+      "observed_pixels_by_date_count": {
+        "0": 39254,
+        "1": 197472,
+        "2": 324441,
+        "3": 269742,
+        "4": 82979,
+        "5": 8067,
+        "6": 45
+      },
+      "processing_note": "Per-pixel median of 6 cloud/shadow-masked daily observation set(s) from Sentinel-2 L2A Collection 1. Pixels with zero clear observations are marked missing (hatched), never interpolated.",
+      "shape": [
+        922,
+        1000
+      ]
+    }
+  ],
+  "inventory_by_month": {
+    "2025-11": {
+      "item_count": 20,
+      "distinct_acquisition_dates": [
+        "2025-11-01",
+        "2025-11-04",
+        "2025-11-09",
+        "2025-11-11",
+        "2025-11-14",
+        "2025-11-19",
+        "2025-11-21",
+        "2025-11-24",
+        "2025-11-29"
+      ],
+      "tile_counts": {
+        "MGRS-19MCR": 10,
+        "MGRS-19MDR": 10
+      },
+      "note": "STAC inventory only; study-area SCL assessment is recorded per processed month.",
+      "processed_in_this_run": true,
+      "study_area_scl": {
+        "dates_used": [
+          "2025-11-01",
+          "2025-11-09",
+          "2025-11-21",
+          "2025-11-29"
+        ],
+        "date_clear_fraction": {
+          "2025-11-01": 0.5492,
+          "2025-11-09": 0.001,
+          "2025-11-21": 0.5614,
+          "2025-11-29": 0.3473
+        },
+        "valid_pixel_fraction": 0.8453,
+        "missing_pixel_fraction": 0.1547,
+        "status": "available"
+      }
+    },
+    "2025-12": {
+      "item_count": 20,
+      "distinct_acquisition_dates": [
+        "2025-12-01",
+        "2025-12-04",
+        "2025-12-09",
+        "2025-12-11",
+        "2025-12-14",
+        "2025-12-19",
+        "2025-12-21",
+        "2025-12-24",
+        "2025-12-29",
+        "2025-12-31"
+      ],
+      "tile_counts": {
+        "MGRS-19MCR": 10,
+        "MGRS-19MDR": 10
+      },
+      "note": "STAC inventory only; study-area SCL assessment is recorded per processed month.",
+      "processed_in_this_run": true,
+      "study_area_scl": {
+        "dates_used": [
+          "2025-12-01",
+          "2025-12-04",
+          "2025-12-09",
+          "2025-12-11",
+          "2025-12-19",
+          "2025-12-21",
+          "2025-12-24",
+          "2025-12-29",
+          "2025-12-31"
+        ],
+        "date_clear_fraction": {
+          "2025-12-01": 0.5704,
+          "2025-12-04": 0.3327,
+          "2025-12-09": 0.7269,
+          "2025-12-11": 0.5101,
+          "2025-12-19": 0.119,
+          "2025-12-21": 0.3656,
+          "2025-12-24": 0.8083,
+          "2025-12-29": 0.2908,
+          "2025-12-31": 0.2956
+        },
+        "valid_pixel_fraction": 0.9978,
+        "missing_pixel_fraction": 0.0022,
+        "status": "available"
+      }
+    },
+    "2026-01": {
+      "item_count": 14,
+      "distinct_acquisition_dates": [
+        "2026-01-03",
+        "2026-01-08",
+        "2026-01-10",
+        "2026-01-13",
+        "2026-01-18",
+        "2026-01-23",
+        "2026-01-28"
+      ],
+      "tile_counts": {
+        "MGRS-19MCR": 7,
+        "MGRS-19MDR": 7
+      },
+      "note": "STAC inventory only; study-area SCL assessment is recorded per processed month.",
+      "processed_in_this_run": true,
+      "study_area_scl": {
+        "dates_used": [
+          "2026-01-03",
+          "2026-01-13",
+          "2026-01-18",
+          "2026-01-28"
+        ],
+        "date_clear_fraction": {
+          "2026-01-03": 0.0452,
+          "2026-01-13": 0.0417,
+          "2026-01-18": 0.2874,
+          "2026-01-28": 0.0132
+        },
+        "valid_pixel_fraction": 0.3567,
+        "missing_pixel_fraction": 0.6433,
+        "status": "available"
+      }
+    },
+    "2026-02": {
+      "item_count": 10,
+      "distinct_acquisition_dates": [
+        "2026-02-07",
+        "2026-02-12",
+        "2026-02-17",
+        "2026-02-22",
+        "2026-02-27"
+      ],
+      "tile_counts": {
+        "MGRS-19MCR": 5,
+        "MGRS-19MDR": 5
+      },
+      "note": "STAC inventory only; study-area SCL assessment is recorded per processed month.",
+      "processed_in_this_run": true,
+      "study_area_scl": {
+        "dates_used": [
+          "2026-02-07",
+          "2026-02-12",
+          "2026-02-17",
+          "2026-02-27"
+        ],
+        "date_clear_fraction": {
+          "2026-02-07": 0.3493,
+          "2026-02-12": 0.5944,
+          "2026-02-17": 0.0371,
+          "2026-02-27": 0.0752
+        },
+        "valid_pixel_fraction": 0.7581,
+        "missing_pixel_fraction": 0.2419,
+        "status": "available"
+      }
+    },
+    "2026-03": {
+      "item_count": 16,
+      "distinct_acquisition_dates": [
+        "2026-03-09",
+        "2026-03-11",
+        "2026-03-14",
+        "2026-03-19",
+        "2026-03-21",
+        "2026-03-24",
+        "2026-03-29",
+        "2026-03-31"
+      ],
+      "tile_counts": {
+        "MGRS-19MCR": 8,
+        "MGRS-19MDR": 8
+      },
+      "note": "STAC inventory only; study-area SCL assessment is recorded per processed month.",
+      "processed_in_this_run": true,
+      "study_area_scl": {
+        "dates_used": [
+          "2026-03-09",
+          "2026-03-11",
+          "2026-03-14",
+          "2026-03-21",
+          "2026-03-24",
+          "2026-03-29"
+        ],
+        "date_clear_fraction": {
+          "2026-03-09": 0.0047,
+          "2026-03-11": 0.0034,
+          "2026-03-14": 0.6366,
+          "2026-03-21": 0.8983,
+          "2026-03-24": 0.3704,
+          "2026-03-29": 0.088
+        },
+        "valid_pixel_fraction": 0.9689,
+        "missing_pixel_fraction": 0.0311,
+        "status": "available"
+      }
+    },
+    "2026-04": {
+      "item_count": 16,
+      "distinct_acquisition_dates": [
+        "2026-04-03",
+        "2026-04-08",
+        "2026-04-10",
+        "2026-04-18",
+        "2026-04-20",
+        "2026-04-23",
+        "2026-04-28",
+        "2026-04-30"
+      ],
+      "tile_counts": {
+        "MGRS-19MCR": 8,
+        "MGRS-19MDR": 8
+      },
+      "note": "STAC inventory only; study-area SCL assessment is recorded per processed month.",
+      "processed_in_this_run": true,
+      "study_area_scl": {
+        "dates_used": [
+          "2026-04-08",
+          "2026-04-10",
+          "2026-04-20",
+          "2026-04-23"
+        ],
+        "date_clear_fraction": {
+          "2026-04-08": 0.4613,
+          "2026-04-10": 0.3162,
+          "2026-04-20": 0.0042,
+          "2026-04-23": 0.034
+        },
+        "valid_pixel_fraction": 0.6411,
+        "missing_pixel_fraction": 0.3589,
+        "status": "available"
+      }
+    },
+    "2026-05": {
+      "item_count": 18,
+      "distinct_acquisition_dates": [
+        "2026-05-03",
+        "2026-05-08",
+        "2026-05-10",
+        "2026-05-13",
+        "2026-05-18",
+        "2026-05-20",
+        "2026-05-23",
+        "2026-05-28",
+        "2026-05-30"
+      ],
+      "tile_counts": {
+        "MGRS-19MCR": 9,
+        "MGRS-19MDR": 9
+      },
+      "note": "STAC inventory only; study-area SCL assessment is recorded per processed month.",
+      "processed_in_this_run": true,
+      "study_area_scl": {
+        "dates_used": [
+          "2026-05-08",
+          "2026-05-10",
+          "2026-05-18",
+          "2026-05-28"
+        ],
+        "date_clear_fraction": {
+          "2026-05-08": 0.7383,
+          "2026-05-10": 0.3349,
+          "2026-05-18": 0.0123,
+          "2026-05-28": 0.1194
+        },
+        "valid_pixel_fraction": 0.8517,
+        "missing_pixel_fraction": 0.1483,
+        "status": "available"
+      }
+    },
+    "2026-06": {
+      "item_count": 18,
+      "distinct_acquisition_dates": [
+        "2026-06-02",
+        "2026-06-07",
+        "2026-06-09",
+        "2026-06-12",
+        "2026-06-17",
+        "2026-06-19",
+        "2026-06-22",
+        "2026-06-27",
+        "2026-06-29"
+      ],
+      "tile_counts": {
+        "MGRS-19MCR": 9,
+        "MGRS-19MDR": 9
+      },
+      "note": "STAC inventory only; study-area SCL assessment is recorded per processed month.",
+      "processed_in_this_run": true,
+      "study_area_scl": {
+        "dates_used": [
+          "2026-06-02",
+          "2026-06-09",
+          "2026-06-12",
+          "2026-06-17",
+          "2026-06-19",
+          "2026-06-22",
+          "2026-06-27"
+        ],
+        "date_clear_fraction": {
+          "2026-06-02": 0.0005,
+          "2026-06-09": 0.3807,
+          "2026-06-12": 0.0068,
+          "2026-06-17": 0.2033,
+          "2026-06-19": 0.4967,
+          "2026-06-22": 0.7844,
+          "2026-06-27": 0.2762
+        },
+        "valid_pixel_fraction": 0.9288,
+        "missing_pixel_fraction": 0.0712,
+        "status": "available"
+      }
+    },
+    "2026-07": {
+      "item_count": 18,
+      "distinct_acquisition_dates": [
+        "2026-07-02",
+        "2026-07-07",
+        "2026-07-09",
+        "2026-07-12",
+        "2026-07-17",
+        "2026-07-19",
+        "2026-07-22",
+        "2026-07-27",
+        "2026-07-29"
+      ],
+      "tile_counts": {
+        "MGRS-19MCR": 9,
+        "MGRS-19MDR": 9
+      },
+      "note": "STAC inventory only; study-area SCL assessment is recorded per processed month.",
+      "processed_in_this_run": true,
+      "study_area_scl": {
+        "dates_used": [
+          "2026-07-02",
+          "2026-07-07",
+          "2026-07-09",
+          "2026-07-12",
+          "2026-07-17",
+          "2026-07-19",
+          "2026-07-22",
+          "2026-07-27",
+          "2026-07-29"
+        ],
+        "date_clear_fraction": {
+          "2026-07-02": 0.5413,
+          "2026-07-07": 0.733,
+          "2026-07-09": 0.6381,
+          "2026-07-12": 0.1321,
+          "2026-07-17": 0.2558,
+          "2026-07-19": 0.624,
+          "2026-07-22": 0.4807,
+          "2026-07-27": 0.5089,
+          "2026-07-29": 0.7681
+        },
+        "valid_pixel_fraction": 0.9997,
+        "missing_pixel_fraction": 0.0003,
+        "status": "available"
+      }
+    },
+    "2026-08": {
+      "item_count": 18,
+      "distinct_acquisition_dates": [
+        "2026-08-01",
+        "2026-08-06",
+        "2026-08-08",
+        "2026-08-11",
+        "2026-08-16",
+        "2026-08-18",
+        "2026-08-21",
+        "2026-08-26",
+        "2026-08-28"
+      ],
+      "tile_counts": {
+        "MGRS-19MCR": 9,
+        "MGRS-19MDR": 9
+      },
+      "note": "STAC inventory only; study-area SCL assessment is recorded per processed month.",
+      "processed_in_this_run": true,
+      "study_area_scl": {
+        "dates_used": [
+          "2026-08-01",
+          "2026-08-06",
+          "2026-08-08",
+          "2026-08-11",
+          "2026-08-16",
+          "2026-08-18",
+          "2026-08-21",
+          "2026-08-26",
+          "2026-08-28"
+        ],
+        "date_clear_fraction": {
+          "2026-08-01": 0.1693,
+          "2026-08-06": 0.3173,
+          "2026-08-08": 0.7891,
+          "2026-08-11": 0.8232,
+          "2026-08-16": 0.8702,
+          "2026-08-18": 0.6842,
+          "2026-08-21": 0.024,
+          "2026-08-26": 0.107,
+          "2026-08-28": 0.8215
+        },
+        "valid_pixel_fraction": 0.9994,
+        "missing_pixel_fraction": 0.0006,
+        "status": "available"
+      }
+    },
+    "2026-09": {
+      "item_count": 18,
+      "distinct_acquisition_dates": [
+        "2026-09-05",
+        "2026-09-07",
+        "2026-09-10",
+        "2026-09-15",
+        "2026-09-17",
+        "2026-09-20",
+        "2026-09-25",
+        "2026-09-27",
+        "2026-09-30"
+      ],
+      "tile_counts": {
+        "MGRS-19MCR": 9,
+        "MGRS-19MDR": 9
+      },
+      "note": "STAC inventory only; study-area SCL assessment is recorded per processed month.",
+      "processed_in_this_run": true,
+      "study_area_scl": {
+        "dates_used": [
+          "2026-09-05",
+          "2026-09-07",
+          "2026-09-10",
+          "2026-09-15",
+          "2026-09-20",
+          "2026-09-25",
+          "2026-09-27",
+          "2026-09-30"
+        ],
+        "date_clear_fraction": {
+          "2026-09-05": 0.8936,
+          "2026-09-07": 0.01,
+          "2026-09-10": 0.2867,
+          "2026-09-15": 0.0273,
+          "2026-09-20": 0.9087,
+          "2026-09-25": 0.778,
+          "2026-09-27": 0.5976,
+          "2026-09-30": 0.7878
+        },
+        "valid_pixel_fraction": 0.9996,
+        "missing_pixel_fraction": 0.0004,
+        "status": "available"
+      }
+    },
+    "2026-10": {
+      "item_count": 18,
+      "distinct_acquisition_dates": [
+        "2026-10-05",
+        "2026-10-07",
+        "2026-10-10",
+        "2026-10-15",
+        "2026-10-17",
+        "2026-10-20",
+        "2026-10-25",
+        "2026-10-27",
+        "2026-10-30"
+      ],
+      "tile_counts": {
+        "MGRS-19MCR": 9,
+        "MGRS-19MDR": 9
+      },
+      "note": "STAC inventory only; study-area SCL assessment is recorded per processed month.",
+      "processed_in_this_run": true,
+      "study_area_scl": {
+        "dates_used": [
+          "2026-10-05",
+          "2026-10-07",
+          "2026-10-15",
+          "2026-10-20",
+          "2026-10-25",
+          "2026-10-30"
+        ],
+        "date_clear_fraction": {
+          "2026-10-05": 0.591,
+          "2026-10-07": 0.8128,
+          "2026-10-15": 0.1329,
+          "2026-10-20": 0.1802,
+          "2026-10-25": 0.4565,
+          "2026-10-30": 0.0262
+        },
+        "valid_pixel_fraction": 0.9574,
+        "missing_pixel_fraction": 0.0426,
+        "status": "available"
+      }
+    }
+  },
+  "data_gaps": [
+    {
+      "month": "2025-11",
+      "type": "pixel_missing_no_clear_observation",
+      "missing_pixel_fraction": 0.1547,
+      "low_confidence_pixel_fraction": 0.3549,
+      "note": "Hatched pixels had zero valid (SCL-clear) observations in the month. These are data gaps, not land or water, and were not interpolated."
+    },
+    {
+      "month": "2025-12",
+      "type": "pixel_missing_no_clear_observation",
+      "missing_pixel_fraction": 0.0022,
+      "low_confidence_pixel_fraction": 0.0268,
+      "note": "Hatched pixels had zero valid (SCL-clear) observations in the month. These are data gaps, not land or water, and were not interpolated."
+    },
+    {
+      "month": "2026-01",
+      "type": "pixel_missing_no_clear_observation",
+      "missing_pixel_fraction": 0.6433,
+      "low_confidence_pixel_fraction": 0.3263,
+      "note": "Hatched pixels had zero valid (SCL-clear) observations in the month. These are data gaps, not land or water, and were not interpolated."
+    },
+    {
+      "month": "2026-02",
+      "type": "pixel_missing_no_clear_observation",
+      "missing_pixel_fraction": 0.2419,
+      "low_confidence_pixel_fraction": 0.4833,
+      "note": "Hatched pixels had zero valid (SCL-clear) observations in the month. These are data gaps, not land or water, and were not interpolated."
+    },
+    {
+      "month": "2026-03",
+      "type": "pixel_missing_no_clear_observation",
+      "missing_pixel_fraction": 0.0311,
+      "low_confidence_pixel_fraction": 0.2022,
+      "note": "Hatched pixels had zero valid (SCL-clear) observations in the month. These are data gaps, not land or water, and were not interpolated."
+    },
+    {
+      "month": "2026-04",
+      "type": "pixel_missing_no_clear_observation",
+      "missing_pixel_fraction": 0.3589,
+      "low_confidence_pixel_fraction": 0.4682,
+      "note": "Hatched pixels had zero valid (SCL-clear) observations in the month. These are data gaps, not land or water, and were not interpolated."
+    },
+    {
+      "month": "2026-05",
+      "type": "pixel_missing_no_clear_observation",
+      "missing_pixel_fraction": 0.1483,
+      "low_confidence_pixel_fraction": 0.5418,
+      "note": "Hatched pixels had zero valid (SCL-clear) observations in the month. These are data gaps, not land or water, and were not interpolated."
+    },
+    {
+      "month": "2026-06",
+      "type": "pixel_missing_no_clear_observation",
+      "missing_pixel_fraction": 0.0712,
+      "low_confidence_pixel_fraction": 0.2282,
+      "note": "Hatched pixels had zero valid (SCL-clear) observations in the month. These are data gaps, not land or water, and were not interpolated."
+    },
+    {
+      "month": "2026-07",
+      "type": "pixel_missing_no_clear_observation",
+      "missing_pixel_fraction": 0.0003,
+      "low_confidence_pixel_fraction": 0.0096,
+      "note": "Hatched pixels had zero valid (SCL-clear) observations in the month. These are data gaps, not land or water, and were not interpolated."
+    },
+    {
+      "month": "2026-08",
+      "type": "pixel_missing_no_clear_observation",
+      "missing_pixel_fraction": 0.0006,
+      "low_confidence_pixel_fraction": 0.0068,
+      "note": "Hatched pixels had zero valid (SCL-clear) observations in the month. These are data gaps, not land or water, and were not interpolated."
+    },
+    {
+      "month": "2026-09",
+      "type": "pixel_missing_no_clear_observation",
+      "missing_pixel_fraction": 0.0004,
+      "low_confidence_pixel_fraction": 0.0049,
+      "note": "Hatched pixels had zero valid (SCL-clear) observations in the month. These are data gaps, not land or water, and were not interpolated."
+    },
+    {
+      "month": "2026-10",
+      "type": "pixel_missing_no_clear_observation",
+      "missing_pixel_fraction": 0.0426,
+      "low_confidence_pixel_fraction": 0.2142,
+      "note": "Hatched pixels had zero valid (SCL-clear) observations in the month. These are data gaps, not land or water, and were not interpolated."
+    }
+  ],
+  "attribution": "Contains modified Copernicus Sentinel data 2025–2026, processed by the Sensing Stewardship Amphibious Territories satellite pipeline. Sentinel-2 Level-2A surface reflectance accessed through the Element 84 Earth Search public STAC API (https://earth-search.aws.element84.com/v1). Sentinel data are subject to the Copernicus Sentinel Data Terms and Conditions (https://sentinel.esa.int/documents/247904/690755/Sentinel_Data_Legal_Notice).",
+  "license_note": "Sentinel data are free and open under the Copernicus Sentinel Data Terms and Conditions; attribution is required. The Earth Search STAC API itself is a public Element 84 service and requires no authentication for this use."
+}

@@ -4,7 +4,7 @@ import type { EnvironmentConfig } from "./environment";
 export type Vec3 = [number, number, number];
 export type SceneObject = {
   id: string;
-  kind: "tree" | "plant" | "fish" | "fruit" | "seed" | "landscape";
+  kind: "tree" | "plant" | "fish" | "fruit" | "seed" | "landscape" | "moth" | "snake";
   species?: string;
   asset?: string;
   render?: "mesh" | "particles";

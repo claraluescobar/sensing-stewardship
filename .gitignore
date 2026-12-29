@@ -45,3 +45,32 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# original film master kept local; public web encode lives in public/
+/intro.mp4
+
+# local working media, source masters, research documents and backups (not deployed)
+/assets/
+/documents/
+/node_modules.icloud-backup/
+/Adobe Premiere Pro Auto-Save/
+/Adobe Premiere Pro Captured and Generated/
+/Carretera Leticia - Tarapac*.m4a
+/georgina.jpg
+/sensing.mp3
+/sound_sensing.*
+/Yahuarcaca_sandbank_and_lakes_V7.mp4
+/yahuarcaca-sandbank-and-lakes-v7.mp4
+
+# large source masters that duplicate deployed runtime models
+/public/projects/amphibious-territories/models/fauna/boa/boa_constrictor.glb
+/public/projects/amphibious-territories/models/fauna/boa/boa_constrictor_original.glb
+/public/projects/amphibious-territories/models/fauna/green-banded-urania-sunset-moth/model/
+/public/projects/amphibious-territories/models/fauna/green-banded-urania-sunset-moth/source/
+/public/projects/amphibious-territories/models/fauna/green-banded-urania-sunset-moth/textures/
+
+# Python environments and caches for the satellite processing scripts
+.venv/
+.cache/
+__pycache__/
+*.pyc
